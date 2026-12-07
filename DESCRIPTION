@@ -4,14 +4,19 @@ Version: 0.1.0
 Authors@R: c(
     person("Adam R", "Sophie", , "adamrsophie@gmail.com", role = c("aut", "cre")))
 Description: Create precise programmatic animations for explanatory math videos,
-    in the style of 'Manim Community' <https://www.manim.community/>, written in
-    pure R. Scenes are built from vectorized mathematical objects made of cubic
-    spline curves, animated with transforms, creations, fades, and functions
-    that update them every frame, and rendered to video, GIF, or PNG through
-    'ffmpeg'. Includes text rendered from system fonts, LaTeX via 'dvisvgm', SVG
-    import, graphing tools, a 3D camera, and 'RStudio' add-ins. The design and
-    algorithms follow the Python 'manim' library by the 'Manim Community'
-    developers, whose work is gratefully acknowledged.
+    written in pure R. The design and algorithms follow the Python library
+    by The Manim Community Developers (2026) "Manim: Mathematical Animation
+    Framework" <https://www.manim.community/>, whose work is gratefully
+    acknowledged. Scenes are built from vectorized mathematical objects made
+    of cubic spline curves, animated with transforms, creations, fades, and
+    functions that update them every frame, and rendered to video, GIF, or
+    PNG through 'ffmpeg'. Includes text rendered from system fonts, LaTeX via
+    'dvisvgm', SVG import, graphing tools, a 3D camera, and 'RStudio' add-ins.
+    Graph layouts follow Fruchterman and Reingold (1991)
+    <doi:10.1002/spe.4380211102> and Kamada and Kawai (1989)
+    <doi:10.1016/0020-0190(89)90102-6>, and convex hulls use the Quickhull
+    algorithm of Barber, Dobkin, and Huhdanpaa (1996)
+    <doi:10.1145/235815.235821>.
 License: GPL (>= 3)
 Copyright: See the file inst/COPYRIGHTS for the copyright holders of
     Manim Community, NetworkX, earcut.hpp and isosurfaces, whose code this

@@ -43,10 +43,12 @@ string_to_mob <- function(string, mob_class, font_size, ...) {
 #' @param ... Passed to [VMobject()].
 #' @export
 #' @examples
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' d <- DecimalNumber(3.14159, num_decimal_places = 3)
-#' d$set_value(2.71828)
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   d <- DecimalNumber(3.14159, num_decimal_places = 3)
+#'   d$set_value(2.71828)
+#' }
 #' }
 DecimalNumberClass <- R6::R6Class("DecimalNumber", inherit = VMobjectClass, lock_objects = FALSE,
   public = list(

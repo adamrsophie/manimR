@@ -392,33 +392,17 @@ RandomColorGeneratorClass <- R6::R6Class("RandomColorGenerator", lock_objects = 
     initialize = function(seed = NULL, sample_colors = NULL) {
       self$colors <- sample_colors %||% unname(as.list(manim_color_table()))
       self$seed <- seed
-      if (!is.null(seed)) {
-        old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv())
-        on.exit(restore_random_seed(old), add = TRUE)
-        set.seed(seed)
-        self$state <- get(".Random.seed", envir = globalenv())
-      }
+      if (!is.null(seed)) self$state <- seeded_stream(seed)
     },
     `next` = function() {
       if (is.null(self$state)) return(ManimColor(self$colors[[sample.int(length(self$colors), 1)]]))
-      old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv())
-      on.exit(restore_random_seed(old), add = TRUE)
-      assign(".Random.seed", self$state, envir = globalenv())
-      i <- sample.int(length(self$colors), 1)
-      self$state <- get(".Random.seed", envir = globalenv())
-      ManimColor(self$colors[[i]])
+      draw <- seeded_draws(1, self$state)
+      self$state <- draw$state
+      ManimColor(self$colors[[min(floor(draw$u * length(self$colors)) + 1, length(self$colors))]])
     },
     next_color = function() self$`next`()
   )
 )
-
-restore_random_seed <- function(old) {
-  if (is.null(old)) {
-    if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv())
-  } else {
-    assign(".Random.seed", old, envir = globalenv())
-  }
-}
 
 #' @rdname RandomColorGenerator
 #' @export

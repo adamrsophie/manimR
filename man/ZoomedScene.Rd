@@ -35,9 +35,11 @@ UseZoomedScene <- R6::R6Class("UseZoomedScene", inherit = ZoomedScene, public = 
   }))
 # The last frame as a PNG file in the session's temporary directory.
 render(UseZoomedScene, quality = "l", format = "png", media_dir = tempdir())
-\dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render(UseZoomedScene, quality = "l")
+\donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render(UseZoomedScene, quality = "l")
+}
 }
 }

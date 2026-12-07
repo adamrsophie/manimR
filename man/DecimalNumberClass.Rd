@@ -77,9 +77,11 @@ can be updated with \code{set_value()}, for example in an updater or with
 \code{\link[=ValueTracker]{ValueTracker()}} stored in \verb{$tracker}.
 }
 \examples{
-\dontrun{
-# Needs LaTeX and dvisvgm.
-d <- DecimalNumber(3.14159, num_decimal_places = 3)
-d$set_value(2.71828)
+\donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  d <- DecimalNumber(3.14159, num_decimal_places = 3)
+  d$set_value(2.71828)
+}
 }
 }

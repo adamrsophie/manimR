@@ -333,6 +333,7 @@ test_that("graph layouts match networkx", {
   expect_equal(max(abs(sp)), 2)
   rnd <- misc_mat(Graph(V, E, layout = "random", layout_config = list(seed = 1))$graph_layout)
   expect_true(all(abs(rnd[, 1:2]) <= 2))
+  expect_identical(misc_mat(Graph(V, E, layout = "random", layout_config = list(seed = 1))$graph_layout), rnd)
   custom <- Graph(1:3, list(c(1, 2)), layout = function(graph, scale, ...) {
     ids <- graph$vertex_ids()
     stats::setNames(lapply(seq_along(ids), function(i) c(i * scale, 0, 0)), ids)

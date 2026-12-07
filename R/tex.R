@@ -186,6 +186,30 @@ tex_to_svg_file <- function(expression, environment = NULL, tex_template = NULL)
   svg_file
 }
 
+#' Whether LaTeX equations can be typeset
+#'
+#' `latex_available()` is `TRUE` when `latex` and `dvisvgm` are installed
+#' and compile the default template ([tex_to_svg_file()]). [MathTex()],
+#' [Tex()] and the mobjects that use them, such as numbers with
+#' [DecimalNumber()], need it. The answer is kept for the session.
+#'
+#' @return `TRUE` or `FALSE`.
+#' @export
+#' @examples
+#' \donttest{
+#' latex_available()
+#' }
+latex_available <- function() {
+  if (is.null(.manim$latex_available)) {
+    .manim$latex_available <- nzchar(Sys.which("latex")) && nzchar(Sys.which("dvisvgm")) &&
+      tryCatch(suppressWarnings({
+        tex_to_svg_file("x")
+        TRUE
+      }), error = function(e) FALSE)
+  }
+  .manim$latex_available
+}
+
 tex_error_lines <- function(log_file) {
   if (!file.exists(log_file)) return("The compiler did not produce a log file. Check your LaTeX installation.")
   lines <- readLines(log_file, warn = FALSE)
@@ -275,10 +299,12 @@ remove_stray_braces <- function(tex) {
 #'   these functions call.
 #' @name tex
 #' @examples
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' MathTex("e^{i\\pi} + 1 = 0")
-#' Tex("Hello \\LaTeX", color = BLUE)
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   MathTex("e^{i\\pi} + 1 = 0")
+#'   Tex("Hello \\LaTeX", color = BLUE)
+#' }
 #' }
 NULL
 

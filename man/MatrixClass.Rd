@@ -81,9 +81,11 @@ Methods: \code{get_rows()}, \code{get_columns()}, \code{get_entries()},
 \code{set_column_colors(...)} and \code{add_background_to_entries()}.
 }
 \examples{
-\dontrun{
-# Needs LaTeX and dvisvgm.
-Matrix(list(list(2, "\\\\pi"), list(-1, 1)))
-IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
+\donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  Matrix(list(list(2, "\\\\pi"), list(-1, 1)))
+  IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
+}
 }
 }

@@ -498,8 +498,7 @@ digest_cfg <- function(parsed) {
 #' working directory, in that order. `config_file_paths()` gives the three
 #' locations of upstream: the library wide `default.cfg` (shipped with
 #' manimR, whose values are its built in defaults),
-#' `~/.config/manim/manim.cfg` (on Windows
-#' `~/AppData/Roaming/Manim/manim.cfg`) and `manim.cfg`. [manim_cli()] reads
+#' `manim.cfg` in `tools::R_user_dir("manimR", "config")` and `manim.cfg`. [manim_cli()] reads
 #' the working directory's file again, or the one given with
 #' `-c`/`--config_file`. [make_config_parser()] merges the three files.
 #'
@@ -524,11 +523,7 @@ digest_config_file <- function(filename) {
 #' @rdname digest_config_file
 #' @export
 config_file_paths <- function() {
-  user_wide <- if (.Platform$OS.type == "windows") {
-    file.path(path.expand("~"), "AppData", "Roaming", "Manim", "manim.cfg")
-  } else {
-    file.path(path.expand("~"), ".config", "manim", "manim.cfg")
-  }
+  user_wide <- file.path(tools::R_user_dir("manimR", "config"), "manim.cfg")
   c(library_wide = system.file("default.cfg", package = "manimR", mustWork = TRUE), user_wide = user_wide,
     folder_wide = "manim.cfg")
 }

@@ -71,7 +71,7 @@ test_that("make_config_parser merges the library, user and folder files", {
 test_that("cfg write asks for every value and writes the merged config", {
   d <- in_tempdir()
   st <- answer_with(c(rep("", 3), "abc", "2"))
-  expect_output(path <- manim_cli(c("cfg", "write")), "Invalid value. Try again")
+  expect_message(path <- manim_cli(c("cfg", "write")), "Invalid value. Try again")
   expect_identical(path, "manim.cfg")
   # The fourth key is zero_pad, an int: "abc" is refused and "2" kept.
   expect_match(st$prompts[4], "Enter the value for zero_pad \\(defaults to 4\\) :")
@@ -88,7 +88,7 @@ test_that("cfg write asks for every value and writes the merged config", {
   lib <- config_file_paths()[["library_wide"]]
   local_mocked_bindings(config_file_paths = function() c(library_wide = lib, user_wide = user, folder_wide = "manim.cfg"))
   st <- answer_with(character())
-  expect_output(manim_cli(c("cfg", "write", "-l", "user")), "has been created with your required changes")
+  expect_message(manim_cli(c("cfg", "write", "-l", "user")), "has been created with your required changes")
   expect_true(file.exists(user))
   expect_false(any(grepl("default config for this User", st$prompts)))
   expect_error(manim_cli(c("cfg", "write", "-l", "nope")), "is not one of")
@@ -97,24 +97,25 @@ test_that("cfg write asks for every value and writes the merged config", {
 test_that("cfg show and cfg export follow upstream", {
   d <- in_tempdir()
   writeLines(c("[CLI]", "frame_rate = 24"), "manim.cfg")
-  out <- capture.output(manim_cli(c("cfg", "show")))
-  expect_identical(out[3], "CONFIG FILES READ")
+  out <- sub("\n$", "", capture_messages(manim_cli(c("cfg", "show"))))
+  expect_identical(out[2], "CONFIG FILES READ")
   expect_true("manim.cfg" %in% out)
   expect_true("frame_rate : 24" %in% out)
   expect_true("media_width : 60%" %in% out)
   answer_with(character())
-  expect_output(path <- manim_cli(c("cfg", "export", "--directory", "out")), "Exported final Config")
+  expect_message(path <- manim_cli(c("cfg", "export", "--directory", "out")), "Exported final Config")
   expect_identical(normalizePath(path), normalizePath(file.path(d, "out", "manim.cfg")))
   expect_identical(read_cfg_file(path)$CLI$frame_rate, "24")
   answer_with("n")
-  expect_output(manim_cli(c("cfg", "export", "-d", normalizePath(d))), "Aborted")
+  expect_message(manim_cli(c("cfg", "export", "-d", normalizePath(d))), "Aborted")
+  expect_error(manim_cli(c("cfg", "export")), "needs -d DIR")
 })
 
 test_that("init project and init scene use the templates", {
   in_tempdir()
   expect_setequal(get_template_names(), c("Axes", "Default", "MovingCamera"))
   answer_with(character())
-  expect_output(manim_cli(c("init", "project", "p1", "-d")), "copied main.R")
+  expect_message(manim_cli(c("init", "project", "p1", "-d")), "copied main.R")
   main <- readLines(file.path("p1", "main.R"))
   expect_identical(main[1], "library(manimR)")
   expect_match(main[2], "^DefaultTemplate <- R6::R6Class")
@@ -122,7 +123,7 @@ test_that("init project and init scene use the templates", {
   expect_identical(cfgp[c("frame_rate", "pixel_height", "pixel_width", "scene_names")],
                    list(frame_rate = "30", pixel_height = "1080", pixel_width = "1920", scene_names = "Default"))
   st <- answer_with(c("axes", "24", "", "", "720p", ""))
-  expect_output(manim_cli(c("init", "project", "p2")), "copied manim.cfg")
+  expect_message(manim_cli(c("init", "project", "p2")), "copied manim.cfg")
   cfgp <- read_cfg_file(file.path("p2", "manim.cfg"))$CLI
   expect_identical(cfgp[c("frame_rate", "background_color", "pixel_height", "pixel_width", "scene_names")],
                    list(frame_rate = "24", background_color = "BLACK", pixel_height = "720", pixel_width = "1280",
@@ -131,7 +132,7 @@ test_that("init project and init scene use the templates", {
   answer_with(c("", "", "", "", "", "n"))
   expect_error(capture.output(manim_cli(c("init", "project", "p3"))), "Aborted")
   answer_with(character())
-  expect_output(manim_cli(c("init", "project", "p1", "-d")), "exists. Please type another name")
+  expect_message(manim_cli(c("init", "project", "p1", "-d")), "exists. Please type another name")
   answer_with("MovingCamera")
   capture.output(manim_cli(c("init", "scene", "Zoom", "scenes")))
   sc <- readLines("scenes.R")
@@ -140,6 +141,9 @@ test_that("init project and init scene use the templates", {
   answer_with(character())
   capture.output(manim_cli(c("init", "scene", "Again", "scenes.R")))
   expect_true(any(grepl("^Again <- ", readLines("scenes.R"))))
+  answer_with(character())
+  expect_error(manim_cli(c("init", "scene", "Third")), "needs a FILE")
+  expect_false(file.exists("main.R"))
   expect_identical(select_resolution(), c(480L, 854L))
 })
 
@@ -174,16 +178,16 @@ test_that("cache clear resolves the resolution and frame rate", {
   })
   dir.create(dir, recursive = TRUE)
   file.create(file.path(dir, c("a.mp4", "b.mp4")))
-  expect_output(manim_cli(c("--hide-splash", "cache", "clear", "scene.R", "A", "--media-dir", file.path(d, "media"),
+  expect_message(manim_cli(c("--hide-splash", "cache", "clear", "scene.R", "A", "--media-dir", file.path(d, "media"),
                             "-r", "640,360", "--fps", "12")),
                 "Removed 2 cached segment\\(s\\) for A from")
   expect_false(dir.exists(dir))
 })
 
 test_that("the splash line shows unless hidden", {
-  expect_output(manim_cli("--version"), "^manimR v[0-9.]+")
-  expect_output(manim_cli(c("plugins", "-l")), "^manimR v")
-  out <- capture.output(manim_cli(c("--hide-splash", "plugins", "-l")))
+  expect_message(manim_cli("--version"), "^manimR v[0-9.]+")
+  expect_message(manim_cli(c("plugins", "-l")), "^manimR v")
+  out <- capture_messages(manim_cli(c("--hide-splash", "plugins", "-l")))
   expect_false(any(grepl("^manimR v", out)))
 })
 

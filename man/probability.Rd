@@ -90,9 +90,11 @@ BarChart methods: \code{get_bar_labels()}, \code{change_bar_values()}. Bars are 
 the field \code{bars}.
 }
 \examples{
-\dontrun{
-# Needs LaTeX and dvisvgm.
-s <- SampleSpace()$divide_vertically(c(0.3, 0.7))
-chart <- BarChart(c(1, 3, 2), bar_names = c("a", "b", "c"))
+\donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  s <- SampleSpace()$divide_vertically(c(0.3, 0.7))
+  chart <- BarChart(c(1, 3, 2), bar_names = c("a", "b", "c"))
+}
 }
 }

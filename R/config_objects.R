@@ -238,14 +238,14 @@ logger <- list(
 #' @rdname logger
 #' @export
 console <- list(print = function(...) {
-  cat(..., "\n", sep = " ")
+  message(paste(...))
   invisible(NULL)
 })
 
 #' @rdname logger
 #' @export
 error_console <- list(print = function(...) {
-  cat(..., "\n", sep = " ", file = stderr())
+  message(paste(...))
   invisible(NULL)
 })
 

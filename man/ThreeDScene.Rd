@@ -34,9 +34,11 @@ Spin <- R6::R6Class("Spin", inherit = ThreeDScene, public = list(
     self$begin_ambient_camera_rotation(rate = 0.5)
     self$wait(2)
   }))
-\dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render(Spin, quality = "l")
+\donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render(Spin, quality = "l")
+}
 }
 }

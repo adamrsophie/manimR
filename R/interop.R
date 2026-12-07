@@ -31,10 +31,12 @@
 #' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
 #' chart <- as_mobject(p)
 #' }
-#' \dontrun{
-#' # A video in the media folder (by default in the session's temporary
-#' # directory); this needs ffmpeg.
-#' render(function(self) self$play(Create(chart)), quality = "l")
+#' \donttest{
+#' if (nzchar(Sys.which("ffmpeg"))) {
+#'   # A video in the media folder (by default in the session's temporary
+#'   # directory); this needs ffmpeg.
+#'   render(function(self) self$play(Create(chart)), quality = "l")
+#' }
 #' }
 as_mobject <- function(x, width = 7, height = 5, bg = "transparent", height_units = 6, ...) {
   UseMethod("as_mobject")

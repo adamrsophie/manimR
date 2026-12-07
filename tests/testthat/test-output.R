@@ -150,7 +150,7 @@ test_that("manim.cfg files and the command line set upstream's options", {
   d <- withr_tempdir()
   old_wd <- setwd(d)
   on.exit(setwd(old_wd), add = TRUE)
-  expect_output(path <- manim_cli(c("cfg", "export", "--directory", "out")), "Exported final Config")
+  expect_message(path <- manim_cli(c("cfg", "export", "--directory", "out")), "Exported final Config")
   expect_identical(normalizePath(dirname(path)), normalizePath(file.path(d, "out")))
   setwd(old_wd)
   script <- tempfile(fileext = ".R")

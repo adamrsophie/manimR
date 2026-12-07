@@ -35,9 +35,11 @@ writeLines(c(
   "})"), file)
 # The last frame as a PNG file in the session's temporary directory.
 render_file(file, "SquareToCircle", quality = "l", format = "png", media_dir = tempdir())
-\dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render_file(file, "SquareToCircle", quality = "l", preview = TRUE)
+\donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render_file(file, "SquareToCircle", quality = "l")
+}
 }
 }

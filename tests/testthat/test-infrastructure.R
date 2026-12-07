@@ -45,7 +45,7 @@ test_that("logger follows verbosity", {
     expect_message(logger$warning("shown %d", 1L), "WARNING shown 1")
   })
   expect_message(logger$info("visible"), "INFO visible")
-  expect_output(console$print("hello"), "hello")
+  expect_message(console$print("hello"), "hello")
   expect_true(cli_ctx_settings$align_sections)
   expect_match(EPILOG, "Manim Community")
   expect_equal(c(SHIFT_VALUE, CTRL_VALUE, START_X, START_Y), c(65505, 65507, 30, 20))
@@ -129,7 +129,7 @@ test_that("background colored displayer multiplies coverage by the image", {
 
 test_that("plugins are listed", {
   expect_type(get_plugins(), "list")
-  expect_output(list_plugins(), "Plugins:")
+  expect_message(list_plugins(), "Plugins:")
 })
 
 test_that("gain_to_background lowers earlier sounds", {

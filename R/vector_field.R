@@ -34,13 +34,26 @@ vf_ranges <- function(x_range, y_range, z_range, three_dimensions) {
   list(x = vf_complete_range(x), y = vf_complete_range(y), z = vf_complete_range(z))
 }
 
-# Evaluate expr with a fixed random seed, restoring the caller's RNG state.
-vf_with_seed <- function(seed, expr) {
-  old <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) get(".Random.seed", envir = globalenv()) else NULL
-  on.exit(if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()))
-  set.seed(seed)
-  expr
+# Uniform draws on (0, 1) from a stream of their own: Park and Miller's
+# minimal standard generator started from `seed`. R's random stream, and
+# .Random.seed, are left alone, and the same seed repeats the same draws.
+seeded_stream <- function(seed) {
+  state <- abs(round(as.numeric(seed))) %% 2147483646 + 1
+  # Skip the first draws, which follow small seeds closely.
+  for (i in 1:8) state <- (16807 * state) %% 2147483647
+  state
 }
+
+seeded_draws <- function(n, state) {
+  u <- numeric(n)
+  for (i in seq_len(n)) {
+    state <- (16807 * state) %% 2147483647
+    u[i] <- state / 2147483647
+  }
+  list(u = u, state = state)
+}
+
+seeded_runif <- function(n, seed) seeded_draws(n, seeded_stream(seed))$u
 
 #' @title Vector fields
 #' @description `VectorField()` holds a function mapping a position to a
@@ -329,10 +342,10 @@ StreamLinesClass <- R6::R6Class("StreamLines", inherit = VectorFieldClass, lock_
       xs <- vf_arange(r$x[1], r$x[2], r$x[3])
       ys <- vf_arange(r$y[1], r$y[2], r$y[3])
       zs <- vf_arange(r$z[1], r$z[2], r$z[3])
-      # Upstream draws the noise from numpy's default_rng(0); a fixed R seed
+      # Upstream draws the noise from numpy's default_rng(0); a fixed seed
       # keeps the layout reproducible (the exact values differ from numpy).
       n_start <- n_repeats * length(xs) * length(ys) * length(zs)
-      noise <- vf_with_seed(0, matrix(stats::runif(3 * n_start), ncol = 3, byrow = TRUE))
+      noise <- matrix(seeded_runif(3 * n_start, 0), ncol = 3, byrow = TRUE)
       grid <- expand.grid(z = zs, y = ys, x = xs, n = seq_len(n_repeats))
       start_points <- cbind(grid$x, grid$y, grid$z) - half_noise + self$noise_factor * noise
 

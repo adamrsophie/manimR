@@ -817,7 +817,7 @@ more) are accepted too; `?manim_cli` lists them all. Called with no arguments
 Settings can live in a `manim.cfg` file, upstream's format: a `[CLI]` section
 with lines such as `quality = low_quality` or `background_color = WHITE`.
 As `import manim` does, manimR reads the `manim.cfg` of the working
-directory (and the user wide `~/.config/manim/manim.cfg`) when it loads;
+directory (and the user wide `manim.cfg` in `tools::R_user_dir("manimR", "config")`) when it loads;
 `manim_cli()` reads the working directory's file too, `-c` names another
 one, and options on the command line win over both.
 `digest_config_file()` applies such a file in an R session.

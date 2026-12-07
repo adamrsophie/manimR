@@ -33,9 +33,11 @@ is usable by name, so its family is returned without registering it
 installed faces are used.
 }
 \examples{
-\dontrun{
-# Needs a font file of your own.
-family <- register_font("fonts/MyFont-Regular.ttf")
-Text("Hello", font = family)
+\donttest{
+if (nrow(fonts <- systemfonts::system_fonts())) {
+  # Registers the first font file installed on this computer.
+  family <- register_font(fonts$path[1])
+  Text("Hello", font = family)
+}
 }
 }

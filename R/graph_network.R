@@ -109,7 +109,7 @@ graph_layout_circular <- function(graph, scale = 2, ...) {
 graph_layout_random <- function(graph, scale = 2, seed = NULL, ...) {
   ids <- graph$vertex_ids()
   pos <- if (is.null(seed)) matrix(stats::runif(2 * length(ids)), ncol = 2)
-    else vf_with_seed(seed, matrix(stats::runif(2 * length(ids)), ncol = 2))
+    else matrix(seeded_runif(2 * length(ids), seed), ncol = 2)
   graph_pos_list(2 * scale * (pos - 0.5), ids)
 }
 
@@ -191,7 +191,7 @@ graph_layout_spring <- function(graph, scale = 2, k = NULL, pos = NULL, fixed = 
   dom_size <- if (is.null(start)) 1 else max(unlist(start))
   if (dom_size == 0) dom_size <- 1
   pos <- if (is.null(seed)) matrix(stats::runif(dim * n), ncol = dim)
-    else vf_with_seed(seed, matrix(stats::runif(dim * n), ncol = dim))
+    else matrix(seeded_runif(dim * n, seed), ncol = dim)
   if (!is.null(start)) {
     pos <- pos * dom_size
     for (i in seq_len(n)) if (!is.null(start[[ids[i]]])) pos[i, ] <- as.numeric(start[[ids[i]]])[seq_len(dim)]

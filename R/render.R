@@ -38,10 +38,12 @@
 #' # The last frame as a PNG file in the session's temporary directory.
 #' render(function(self) self$play(Create(Circle())), quality = "l", format = "png",
 #'        media_dir = tempdir())
-#' \dontrun{
-#' # A video in the media folder (by default in the session's temporary
-#' # directory); this needs ffmpeg.
-#' render(function(self) self$play(Create(Circle())), quality = "l")
+#' \donttest{
+#' if (nzchar(Sys.which("ffmpeg"))) {
+#'   # A video in the media folder (by default in the session's temporary
+#'   # directory); this needs ffmpeg.
+#'   render(function(self) self$play(Create(Circle())), quality = "l")
+#' }
 #' }
 render <- function(scene, quality = NULL, format = NULL, output_file = NULL, save_last_frame = NULL,
                    preview = NULL, transparent = NULL, module_name = NULL, scene_name = NULL, ...) {
