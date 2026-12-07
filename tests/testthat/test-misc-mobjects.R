@@ -778,3 +778,45 @@ test_that("Code reads its defaults from the class attributes", {
   b <- Code(code_string = "x <- 1", language = "r", background = "rectangle")
   expect_gt(b$background$width, a$background$width + 1)
 })
+
+test_that("number glyphs are cached by the constructor's captured settings", {
+  box <- function(w) function(s, ...) Rectangle(width = w, height = 1)
+  narrow <- DecimalNumber(1, mob_class = box(1))
+  wide <- DecimalNumber(1, mob_class = box(3))
+  expect_equal(narrow$submobjects[[1]]$width, 1)
+  expect_equal(wide$submobjects[[1]]$width, 3)
+})
+
+test_that("set_value() keeps the glyphs when the displayed text is the same", {
+  d <- DecimalNumber(1.2, mob_class = function(s, ...) Rectangle(width = 0.5, height = 1))
+  digits <- d$submobjects
+  d$set_value(1.201)
+  expect_equal(d$get_value(), 1.201)
+  expect_identical(d$submobjects, digits)
+  d$set_value(3.4)
+  expect_equal(d$num_string, "3.40")
+  expect_false(identical(d$submobjects, digits))
+  d$num_decimal_places <- 3
+  d$set_value(3.4)
+  expect_equal(d$num_string, "3.400")
+})
+
+test_that("native raster packing keeps every pixel value", {
+  # Black at alpha 128 packs to the bits of NA_integer_.
+  half <- array(c(0, 0, 0, 128) / 255, c(1, 1, 4))
+  expect_equal(c(native_raster_to_array(array_to_native_raster(half))), c(0, 0, 0, 128))
+  set.seed(1)
+  x <- array(sample(0:255, 4 * 30 * 20, replace = TRUE), c(30, 20, 4))
+  expect_equal(native_raster_to_array(array_to_native_raster(x / 255)), x)
+})
+
+test_that("point_from_proportion() measures again after the points change", {
+  path <- ParametricFunction(function(t) c(cos(3 * t), sin(2 * t), 0), t_range = c(0, 2 * pi, 0.1))
+  before <- path$point_from_proportion(0.37)
+  expect_equal(path$point_from_proportion(0.37), before)
+  path$points <- path$points * 2
+  expect_equal(path$point_from_proportion(0.37), 2 * before)
+  path$shift(RIGHT)
+  expect_equal(path$point_from_proportion(0.37), 2 * before + RIGHT)
+  expect_equal(path$point_from_proportion(1), path$points[nrow(path$points), ])
+})

@@ -28,6 +28,13 @@ This is a resubmission. In this version I have, following the review:
   and `set.seed()` runs only when the user gives a `random_seed` to a
   scene.
 
+Since the previous submission, this version also includes the new
+features, bug fixes and speedups listed in NEWS.md (among them render
+reports and timelines, offline lesson pages, storyboards, keyed objects
+and step functions on axes). The new code follows the same rules: no
+default output paths, messages instead of console output, and examples
+that write only below `tempdir()`.
+
 ## Test environments
 
 * local: macOS 27.2 (aarch64), R 4.6.0, `R CMD check --as-cran`

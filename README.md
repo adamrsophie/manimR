@@ -1,5 +1,17 @@
 # manimR <a href="https://adamrsophie.github.io/manimR/"><img src="man/figures/logo.png" align="right" height="139" alt="manimR website" /></a>
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/adamrsophie/manimR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/adamrsophie/manimR/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/adamrsophie/manimR/graph/badge.svg)](https://app.codecov.io/gh/adamrsophie/manimR)
+[![pkgdown](https://github.com/adamrsophie/manimR/actions/workflows/pkgdown.yaml/badge.svg)](https://adamrsophie.github.io/manimR/)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+<!-- DOI badge: Zenodo mints a concept DOI on the first GitHub release; replace XXXXXXXX and uncomment. -->
+<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXXX) -->
+<!-- Software Heritage badge: uncomment once the repository has been archived (Save Code Now at archive.softwareheritage.org). -->
+<!-- [![Archived on Software Heritage](https://archive.softwareheritage.org/badge/origin/https://github.com/adamrsophie/manimR/)](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/adamrsophie/manimR) -->
+<!-- badges: end -->
+
 manimR is a native R port of [Manim Community](https://www.manim.community/), the
 animation engine for explanatory math videos. Scenes, mobjects, animations,
 LaTeX, text, graphing, 3D and camera tools follow the Python API closely, so
@@ -200,7 +212,9 @@ output$scene <- renderManim({
 ## Other R graphics and data
 
 `as_mobject()` turns a ggplot2 chart, a grid grob or base graphics into a
-vector mobject that can be animated, and `GraphClass$from_igraph()` builds a
+vector mobject that can be animated. Clipped viewports stay clipped, raster
+layers become image mobjects, and `raster = TRUE` gives the whole plot as
+one image. Also, `GraphClass$from_igraph()` builds a
 `Graph()` from an igraph graph.
 
 ## R Markdown and Quarto
@@ -261,12 +275,11 @@ embedded the same way when it is printed.
 * `Code()` highlights with Pygments, as upstream, when Python with the
   pygments module is installed; without it, a built in tokenizer highlights
   R and Python.
-* Video segments are encoded in the R process, one at a time;
-  `max_inflight_encoders` and `encoder_queue_size` are accepted but have no
-  effect.
+* Frames are written straight to ffmpeg, so `encoder_queue_size` is accepted
+  but has no effect. `max_inflight_encoders` above 1 lets segments finish
+  encoding in the background on Unix-like systems; Windows encodes one
+  segment at a time.
 * Copy mobjects with `$copy()`; R6's `$clone()` keeps the original's id.
-* `ImplicitFunction()` traces contours with `grDevices::contourLines()`
-  instead of an adaptive quadtree.
 * Graph layouts, including `"planar"`, are native ports of the networkx
   algorithms, so igraph is not required. Where networkx picks an arbitrary
   element of a set, the first vertex is used, so a planar drawing can differ

@@ -58,8 +58,14 @@ OpenGLSoftwareFramebufferClass <- R6::R6Class("OpenGLSoftwareFramebuffer", lock_
     # The pixels as an h x w x 4 array of values 0 to 255, bottom row first as
     # OpenGL reads them.
     read = function(viewport = self$viewport, components = 4, dtype = "f1") {
-      a <- self$with_device(function() native_raster_to_array(self$capture(native = TRUE)))
+      a <- native_raster_to_array(self$read_native())
       a[rev(seq_len(dim(a)[1])), , seq_len(components), drop = FALSE]
+    },
+    # The pixels as the device's nativeRaster, top row first.
+    read_native = function() {
+      x <- self$with_device(function() self$capture(native = TRUE))
+      attributes(x) <- list(dim = dim(x), class = "nativeRaster", channels = 4L)
+      x
     },
     release = function() {
       if (!is.null(self$device) && self$device %in% grDevices::dev.list()) {
@@ -310,7 +316,8 @@ software_layer <- function(W, H, fbo = NULL) {
       c0 <- min(vapply(frags, function(f) min(f$col), 0)); c1 <- max(vapply(frags, function(f) max(f$col), 0))
       h <- r1 - r0 + 1
       w <- c1 - c0 + 1
-      dst <- if (!is.null(fbo$capture)) native_raster_to_array(fbo$capture(native = TRUE))[r0:r1, c0:c1, , drop = FALSE]
+      # Cropped before the conversion, which costs per pixel of the frame.
+      dst <- if (!is.null(fbo$capture)) native_raster_to_array(native_raster_crop(fbo$capture(native = TRUE), r0, r1, c0, c1))
       if (!is.null(dst) && all(dst[, , 4] == 255)) {
         for (f in frags) {
           idx <- (f$col - c0) * h + (f$row - r0 + 1)
@@ -601,6 +608,12 @@ software_draw_opengl_image <- function(fbo, mobject, uniforms) {
   if (is.null(hit) || !identical(hit$orig, orig)) {
     texture <- if (!is.null(mobject$path)) orig else opengl_upscale_image(orig, mobject$resampling_algorithm %||% "bicubic")
     hit <- list(orig = orig, texture = texture)
+    # Textures are large and keyed by mobject, so images that are gone would
+    # stay in memory for the session. ponytail: cleared whole when full; an
+    # LRU if scenes with many images thrash it.
+    if (length(software_image_texture_cache) >= 32) {
+      rm(list = ls(software_image_texture_cache), envir = software_image_texture_cache)
+    }
     assign(mobject$mob_id, hit, envir = software_image_texture_cache)
   }
   img <- hit$texture
@@ -1380,15 +1393,18 @@ OpenGLRendererClass <- R6::R6Class("OpenGLRenderer", inherit = RendererClass, lo
       scene$compile_animation_data(...)
       fw <- self$file_writer
       hash <- NULL
+      self$replaying_cache <- FALSE
+      started <- proc.time()[[3]]
       if (!self$skip_animations) {
         if (isTRUE(cfg("disable_caching"))) {
           hash <- sprintf("uncached_%05d", self$num_plays)
         } else {
           hash <- get_hash_from_play_call(scene, self$camera, scene$animations, scene$mobjects, backend = "opengl",
                                           encoder_fingerprint = video_encoder_fingerprint(scene$session_spec$video_encoder))
-          if (fw$is_already_cached(hash)) {
+          if (fw$is_already_cached(hash) || parallel_part_skips(self$num_plays)) {
             logger$info("Animation %d : Using cached data (hash : %s)", self$num_plays, hash)
             self$skip_animations <- TRUE
+            self$replaying_cache <- TRUE
           }
         }
       }
@@ -1405,11 +1421,25 @@ OpenGLRendererClass <- R6::R6Class("OpenGLRenderer", inherit = RendererClass, lo
         }
         if (!is.null(self$window)) self$window$swap_buffers()
         self$animation_elapsed_time <- scene$duration
+        played <- scene$duration
       } else {
         scene$play_internal()
+        played <- scene$played_time
       }
+      cached <- self$replaying_cache
+      self$replaying_cache <- FALSE
       fw$end_animation(!self$skip_animations)
-      self$time <- self$time + scene$duration
+      fps <- self$camera$frame_rate
+      frozen_frames <- if (scene$is_current_animation_frozen_frame()) as.integer(cfg("frame_rate") * scene$duration)
+      self$play_log <- record_play(self$play_log, self$num_plays, hash, cached, started,
+                                   frames = frozen_frames %||% (played * fps), fps = fps,
+                                   section = fw$current_section()$name)
+      notify_progress(self$play_log)
+      # A play from the cache skipped drawing only; what follows it (such as
+      # add_sound()) is not skipped.
+      if (cached) self$skip_animations <- FALSE
+      # A conditional wait that stops early covers only the frames it ran.
+      self$time <- self$time + played
       self$num_plays <- self$num_plays + 1
       invisible(self)
     },
@@ -1478,8 +1508,13 @@ OpenGLRendererClass <- R6::R6Class("OpenGLRenderer", inherit = RendererClass, lo
     # returns the RGBA array, top row first).
     get_frame = function() {
       if (is.null(self$get_pixel_shape())) stop("Pixel shape is None, cannot get frame.", call. = FALSE)
-      raw <- self$get_raw_frame_buffer_object_data(dtype = "f1")
-      self$last_frame <- array_to_native_raster(raw[rev(seq_len(dim(raw)[1])), , , drop = FALSE] / 255)
+      fbo <- self$frame_buffer_object
+      # A software framebuffer hands over its device's raster directly, without
+      # the unpacked array and its copies.
+      self$last_frame <- if (is.function(fbo$read_native)) fbo$read_native() else {
+        raw <- self$get_raw_frame_buffer_object_data(dtype = "f1")
+        array_to_native_raster(raw[rev(seq_len(dim(raw)[1])), , , drop = FALSE] / 255)
+      }
       self$last_frame
     },
     pixel_coords_to_space_coords = function(px, py, relative = FALSE, top_left = FALSE) {
@@ -1507,7 +1542,11 @@ OpenGLRendererClass <- R6::R6Class("OpenGLRenderer", inherit = RendererClass, lo
   active = list(
     background_color = function(value) {
       if (missing(value)) return(private$.background_color)
-      private$.background_color <- as.numeric(color_to_rgba(value))
+      # The frame is cleared with the configured background opacity (0 when
+      # `transparent` sets it), as the Cairo camera fills it.
+      rgba <- as.numeric(color_to_rgba(value))
+      rgba[4] <- rgba[4] * (cfg("background_opacity") %||% 1)
+      private$.background_color <- rgba
     }
   ),
   private = list(.background_color = NULL)
