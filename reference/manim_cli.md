@@ -56,18 +56,20 @@ The other subcommands of `manim`:
 - `checkhealth` reports the programs manimR uses
   ([`manim_check()`](https://adamrsophie.github.io/manimR/reference/manim_check.md)).
 
-- `cfg show` prints the config files read and every setting of
+- `cfg show` reports, as messages, the config files read and every
+  setting of
   [`make_config_parser()`](https://adamrsophie.github.io/manimR/reference/make_config_parser.md).
   `cfg write [-l user|cwd] [-o]` asks for each value (Enter keeps it)
-  and writes the user wide file or `manim.cfg` in the working directory;
-  `-o` opens the file instead of asking. `cfg export [-d DIR]` runs
-  `cfg write` and copies its file into `DIR`.
+  and writes the user wide file or `manim.cfg` in the working directory
+  (without `-l` it asks which, and needs an answer); `-o` opens the file
+  instead of asking for values. `cfg export -d DIR` asks for the values
+  and writes `manim.cfg` in `DIR`.
 
 - `init project [NAME] [-d]` asks for a template, the frame rate,
   background and resolution (`-d` takes upstream's defaults: 1920 x 1080
   at 30 fps) and creates `NAME` with `main.R` and `manim.cfg`.
-  `init scene NAME [FILE]` asks for a template and appends it to `FILE`
-  (`main.R`). See
+  `init scene NAME FILE` asks for a template and appends it to `FILE`.
+  See
   [`get_template_names()`](https://adamrsophie.github.io/manimR/reference/get_template_path.md).
 
 - `plugins -l` lists installed plugins

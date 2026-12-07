@@ -44,9 +44,12 @@ installed faces are used.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs a font file of your own.
-family <- register_font("fonts/MyFont-Regular.ttf")
-Text("Hello", font = family)
-} # }
+# \donttest{
+if (nrow(fonts <- systemfonts::system_fonts())) {
+  # Registers the first font file installed on this computer.
+  family <- register_font(fonts$path[1])
+  Text("Hello", font = family)
+}
+#> <Text> 0 points, 5 submobjects
+# }
 ```

@@ -47,5 +47,5 @@ to standard error, like upstream's rich consoles.
 logger$info("Rendering %d scenes", 2L)
 #> INFO Rendering 2 scenes
 console$print("Done")
-#> Done 
+#> Done
 ```

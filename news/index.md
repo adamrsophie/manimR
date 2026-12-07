@@ -8,13 +8,6 @@
   `tests/testthat/test-api-coverage.R`). Every upstream class has an R6
   generator `FooClass`, including the ones upstream defines only to
   preset arguments.
-- Rendered output and the LaTeX cache go to a `media` folder in the R
-  session’s temporary directory unless `media_dir` is set, so nothing is
-  written to the working directory by default;
-  [`manim_cli()`](https://adamrsophie.github.io/manimR/reference/manim_cli.md)
-  writes to a `media` folder in `tools::R_user_dir("manimR", "cache")`
-  unless `--media_dir` is given (`--media_dir media` writes `./media` as
-  Manim’s command line does).
 - Output follows Manim 0.22’s render sessions: `format` is `"auto"`,
   `"mp4"`, `"mov"`, `"webm"`, `"gif"`, `"png"` (last frame),
   `"png-sequence"` or `"none"`, with `dry_run`, directory templates
@@ -106,9 +99,9 @@
   upstream’s does. Stroke points pass through single precision as they
   do on the GPU, so points a rounding error apart (at a sphere’s pole)
   join as on the GPU, and each fragment blends into the 8 bit
-  framebuffer in turn, rounded as a GPU rounds. Frames now match the
-  GPU’s within 1 of 255 for most of the test scenes. Where an OpenGL
-  class differs from its Cairo counterpart, it follows upstream’s OpenGL
+  framebuffer in turn, rounded as a GPU rounds. Frames match the GPU’s
+  within 1 of 255 for most of the test scenes. Where an OpenGL class
+  differs from its Cairo counterpart, it follows upstream’s OpenGL
   class:
   [`OpenGLArrow()`](https://adamrsophie.github.io/manimR/reference/opengl_mobjects.md)
   is a filled shape,
@@ -147,11 +140,6 @@
   or `MobjectClass`) also get the methods of upstream’s OpenGL classes.
   Their quadratic curves are stored raised to cubics, so `$points` and
   the point getters give 4 points per curve where upstream gives 3.
-- Images are drawn as upstream’s Cairo camera draws them: the truncated
-  pixel corners give the paste box, and the image goes through Pillow’s
-  perspective transform (its nearest, bilinear and bicubic filters on
-  premultiplied 8 bit colors), so frames match upstream’s within 1
-  of 255. An image seen edge on is skipped as upstream.
 - Helpers of `manim.utils` outside `from manim import *` are exported
   too: the matrices of `manim.utils.opengl`
   ([`orthographic_projection_matrix()`](https://adamrsophie.github.io/manimR/reference/opengl_matrices.md),
@@ -179,23 +167,55 @@
   [`ConvexHull3D()`](https://adamrsophie.github.io/manimR/reference/polyhedra.md)
   use a port of upstream’s QuickHull, so both give upstream’s curve
   points and hull faces.
-- Submobjects are validated and inserted as upstream: a `VMobject` takes
-  only `VMobject`s, `add()`, `add_to_back()` and `insert()` move a
-  mobject that is already a submobject, and `insert()` takes negative
-  positions.
-- A numeric vector of 3 or 4 values is one color wherever a color is
-  taken (`Square(color = c(0.5, 0.5, 0.5))`), and a single number is a
-  hex number (`0xFC6255`); several colors are a character vector or a
-  list.
-- `frame_width`, `frame_height` and `frame_center` of a camera are
-  properties: on a `MovingCamera` they read and move its frame.
-- [`SVGMobject()`](https://adamrsophie.github.io/manimR/reference/SVGMobjectClass.md)
-  reads styles and paths as upstream’s SVG parser does: a shape with no
-  stroke keeps the stroke color of its class, an opacity property
-  replaces the alpha of its color and has 8 bits, the `opacity` property
-  is not read, and an arc becomes one quadratic piece for every tenth of
-  a turn.
-  [`MarkupText()`](https://adamrsophie.github.io/manimR/reference/MarkupText.md)
-  rejects unknown tags, and
-  [`polylabel()`](https://adamrsophie.github.io/manimR/reference/polylabel.md)
-  also returns the size `h` of the cell of its pole.
+- Each render keeps a report,
+  [`render_report()`](https://adamrsophie.github.io/manimR/reference/render_report.md):
+  the renderer, the output format and size, the time and cache decision
+  of each play, the movie’s timeline (the first frame, frame count,
+  start and end of each play and section), the mobjects in the last
+  frame and the encoder used.
+  [`write_render_report()`](https://adamrsophie.github.io/manimR/reference/render_report.md)
+  writes it as JSON with digests of the output and of named inputs, and
+  `render(progress = )` calls a function after each play.
+- `render(workers = n)` draws the plays of a video in `n` forked
+  processes on Linux and macOS, and `max_inflight_encoders` keeps
+  several video segments encoding in the background while the next play
+  renders.
+- [`write_lesson()`](https://adamrsophie.github.io/manimR/reference/write_lesson.md)
+  writes a folder that plays a rendered movie in any browser without R
+  or a network, with its sections as chapters, its subcaptions as
+  captions and a transcript whose lines jump to their time.
+- [`scene_frames()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
+  captures frames at several times from one run of a scene,
+  [`storyboard()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
+  draws them side by side into one PDF, SVG or PNG file, and
+  `scene_frame(file = )` writes a frame as PNG or as vector PDF or SVG.
+- [`keyed_mobjects()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  makes one mobject per row of a data frame, keyed by a column, and
+  [`update_keyed()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  animates it to new data: kept keys keep their objects, new keys fade
+  in and departing keys fade out.
+  [`keyed_points()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  does the same for a point cloud.
+- `Axes` has `plot_step()` for step functions such as an empirical
+  distribution or a survival curve, `plot_band()` for the region between
+  two curves, such as a confidence band, and `plot_intervals()` for
+  intervals with caps and estimates, as in a forest plot.
+- [`as_mobject()`](https://adamrsophie.github.io/manimR/reference/as_mobject.md)
+  keeps clipping and raster images of a plot, or draws the whole plot as
+  one image with `raster = TRUE`;
+  [`SVGMobject()`](https://adamrsophie.github.io/manimR/reference/SVGMobjectClass.md)
+  can keep clip paths and images (`clip_paths`, `keep_images`) and lists
+  what it could not draw in `$unsupported`.
+- Shiny’s
+  [`renderManim()`](https://adamrsophie.github.io/manimR/reference/manimOutput.md)
+  can render in a background R process (`async = TRUE`), show a progress
+  bar (`progress = TRUE`), and gives each session its own media
+  directory.
+- [`latex_available()`](https://adamrsophie.github.io/manimR/reference/latex_available.md)
+  tells whether LaTeX equations can be typeset.
+- The website has articles on mobjects, animations, updaters, text and
+  math, graphing, colors and images, cameras and 3D, rendering, RStudio,
+  knitr and Shiny, utilities, and coming from Python’s manim, and a
+  Kaplan-Meier walkthrough built from a
+  [`survival::survfit()`](https://rdrr.io/pkg/survival/man/survfit.html)
+  result.

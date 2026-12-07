@@ -57,9 +57,9 @@ basename(out)
 #> [1] "Demo.mp4"
 list.files(media, recursive = TRUE)
 #> [1] "videos/manimR/480p15/Demo.mp4"                                                                                     
-#> [2] "videos/manimR/480p15/partial_movie_files/Demo/0c99f975820087471864ecd26c0ea2f716becfff7049025536797ac10fe36ef7.mp4"
-#> [3] "videos/manimR/480p15/partial_movie_files/Demo/dc67732229c1e26a6337dcd486a46fc092418890c4776e1d80806bdbec929952.mp4"
-#> [4] "videos/manimR/480p15/partial_movie_files/Demo/f86e4215df5b5fd6bf2c1f1d5162d5abd9a673963c0cc6ca72e3606c792654a5.mp4"
+#> [2] "videos/manimR/480p15/partial_movie_files/Demo/a2b5664371ea97c074fb7e08957207d49e6b7a7886da1e47757f083f96813d09.mp4"
+#> [3] "videos/manimR/480p15/partial_movie_files/Demo/ad8fd2e0b435b555ec39021f4f25bb4414149febc5d062661cbd655794696a29.mp4"
+#> [4] "videos/manimR/480p15/partial_movie_files/Demo/ee7594163c21b244c0a4ca2a3eb37cb1ae7b52ac11104afffa87899544e15ca8.mp4"
 #> [5] "videos/manimR/480p15/partial_movie_files/Demo/partial_movie_file_list.txt"
 ```
 
@@ -441,8 +441,8 @@ no output.
 
 A project can keep its settings in a `manim.cfg` file, written in the
 format Python manim uses. As `import manim` does, manimR reads the user
-wide file (`~/.config/manim/manim.cfg`) and the `manim.cfg` of the
-working directory when it loads;
+wide file (`manim.cfg` in `tools::R_user_dir("manimR", "config")`) and
+the `manim.cfg` of the working directory when it loads;
 [`config_file_paths()`](https://adamrsophie.github.io/manimR/reference/digest_config_file.md)
 gives both locations.
 [`manim_cli()`](https://adamrsophie.github.io/manimR/reference/manim_cli.md)
@@ -906,9 +906,9 @@ The other subcommands of `manim` work too:
 | Command | What it does |
 |----|----|
 | `checkhealth` | Reports the programs manimR uses, as [`manim_check()`](https://adamrsophie.github.io/manimR/reference/manim_check.md) |
-| `cfg show`, `cfg write`, `cfg export --dir DIR` | Print the settings, or write them to a `manim.cfg` |
+| `cfg show`, `cfg write`, `cfg export --dir DIR` | Report the settings, or write them to a `manim.cfg` |
 | `init project NAME` | Create a project folder with `main.R` and a `manim.cfg` |
-| `init scene NAME [FILE]` | Add a scene template to `FILE` (`main.R` by default) |
+| `init scene NAME FILE` | Add a scene template to `FILE` |
 | `plugins -l` | List installed plugins |
 | `cache clear FILE SCENE ...` | Delete the cached segments of the scenes (with `-q` and `--media-dir`) |
 | `--version` | Print the version |
@@ -926,7 +926,9 @@ manim_cli("--version")
 cli_log <- capture.output(
   cli_out <- manim_cli(c(script, "Outro", "-ql", "--format", "gif", "--media_dir", script_dir))
 )
+#> manimR v0.1.0
 #> Rendering Outro ...
+#> File ready at /tmp/RtmpVzaUAp/scripts/videos/shapes/480p15/Outro_manimR_v0.1.0.gif
 basename(cli_out)
 #> [1] "Outro_manimR_v0.1.0.gif"
 ```

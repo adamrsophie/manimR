@@ -31,3 +31,8 @@
   Shiny](https://adamrsophie.github.io/manimR/articles/rstudio-knitr-shiny.md):
 - [Math and utility
   functions](https://adamrsophie.github.io/manimR/articles/utilities.md):
+
+### Recipes
+
+- [A Kaplan-Meier
+  walkthrough](https://adamrsophie.github.io/manimR/articles/kaplan-meier.md):

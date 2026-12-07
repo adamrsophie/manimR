@@ -118,9 +118,11 @@ these functions call.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs LaTeX and dvisvgm.
-d <- DecimalNumber(3.14159, num_decimal_places = 3)
-d$set_value(2.71828)
-} # }
+# \donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  d <- DecimalNumber(3.14159, num_decimal_places = 3)
+  d$set_value(2.71828)
+}
+# }
 ```

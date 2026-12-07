@@ -41,6 +41,8 @@ SVGMobject(
   svg_default = NULL,
   path_string_config = NULL,
   use_svg_cache = TRUE,
+  clip_paths = FALSE,
+  keep_images = FALSE,
   ...
 )
 
@@ -85,6 +87,22 @@ VMobjectFromSVGPath(
 - use_svg_cache:
 
   Reuse earlier imports of the same file.
+
+- clip_paths:
+
+  Apply the file's `clip-path` references: shapes outside a clip are
+  dropped and shapes that cross it are cut to it. Off by default, as
+  upstream ignores clips;
+  [`as_mobject()`](https://adamrsophie.github.io/manimR/reference/as_mobject.md)
+  turns it on.
+
+- keep_images:
+
+  Keep `<image>` elements as placeholder rectangles that
+  [`as_mobject()`](https://adamrsophie.github.io/manimR/reference/as_mobject.md)
+  replaces by
+  [`ImageMobject()`](https://adamrsophie.github.io/manimR/reference/image_mobject.md)s.
+  Off by default.
 
 - ...:
 

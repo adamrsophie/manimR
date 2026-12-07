@@ -15,6 +15,8 @@ render(
   transparent = NULL,
   module_name = NULL,
   scene_name = NULL,
+  progress = NULL,
+  workers = 1,
   ...
 )
 ```
@@ -78,6 +80,25 @@ render(
 
   Name used for output files; defaults to the scene class name.
 
+- progress:
+
+  Optional function called after each play with one argument, the play's
+  row of the timeline in
+  [`render_report()`](https://adamrsophie.github.io/manimR/reference/render_report.md)
+  (a one-row data frame with `play`, `cached`, `reason`, `seconds`,
+  `section`, `frames`, `start` and `end`).
+
+- workers:
+
+  Number of processes that draw the plays of a video. With more than
+  one, forked workers (on Linux and macOS; Windows renders in one
+  process) each draw every `workers`-th play that is not cached into the
+  partial movie cache, stepping through the other plays without drawing
+  them; this render then joins the cached segments. It needs caching,
+  and pays off when drawing dominates (long plays, high quality). A
+  scene with random parts should set `seed`, so the workers and this
+  render make the same plays.
+
 - ...:
 
   Further
@@ -96,12 +117,18 @@ when nothing is written (`format = "none"` or `dry_run`).
 # The last frame as a PNG file in the session's temporary directory.
 render(function(self) self$play(Create(Circle())), quality = "l", format = "png",
        media_dir = tempdir())
-#> INFO File ready at '/tmp/Rtmp2efvrb/images/manimR/Scene_manimR_v0.1.0.png'
+#> INFO File ready at '/tmp/RtmpkCRVDy/images/manimR/Scene_manimR_v0.1.0.png'
 #> INFO Rendered Scene
 #> Played 1 animations
-if (FALSE) { # \dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render(function(self) self$play(Create(Circle())), quality = "l")
-} # }
+# \donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render(function(self) self$play(Create(Circle())), quality = "l")
+}
+#> INFO Combining to Movie file.
+#> INFO File ready at '/tmp/RtmpkCRVDy/media/videos/manimR/480p15/Scene.mp4'
+#> INFO Rendered Scene
+#> Played 1 animations
+# }
 ```

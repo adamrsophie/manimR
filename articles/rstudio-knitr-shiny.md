@@ -941,8 +941,8 @@ prints its usage line.
 Settings can live in a `manim.cfg` file, upstream’s format: a `[CLI]`
 section with lines such as `quality = low_quality` or
 `background_color = WHITE`. As `import manim` does, manimR reads the
-`manim.cfg` of the working directory (and the user wide
-`~/.config/manim/manim.cfg`) when it loads;
+`manim.cfg` of the working directory (and the user wide `manim.cfg` in
+`tools::R_user_dir("manimR", "config")`) when it loads;
 [`manim_cli()`](https://adamrsophie.github.io/manimR/reference/manim_cli.md)
 reads the working directory’s file too, `-c` names another one, and
 options on the command line win over both.
@@ -972,7 +972,9 @@ folder:
 ``` r
 
 out <- manim_cli(c(script, "Spin", "-ql", "-s", paste0("--media_dir=", tempdir())))
+#> manimR v0.1.0
 #> Rendering Spin ...
+#> File ready at /tmp/RtmpIOywYL/images/file562018d7367d/Spin_manimR_v0.1.0.png
 ```
 
 ``` r

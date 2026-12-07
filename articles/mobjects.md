@@ -84,12 +84,12 @@ eyes <- VGroup(Dot(c(-0.5, 0.4, 0)), Dot(c(0.5, 0.4, 0)))
 mouth <- Arc(radius = 0.8, start_angle = PI + 0.6, angle = PI - 1.2, color = YELLOW)
 face <- VGroup(Circle(radius = 1.5, color = YELLOW), eyes, mouth)$scale(1.5)
 print_family(face)
-#>  VGroup 46ed2af7cdd4186618-10
-#>   Circle 46ed2af7cdd4186618-9
-#>   VGroup 46ed2af7cdd4186618-7
-#>       Dot 46ed2af7cdd4186618-5
-#>       Dot 46ed2af7cdd4186618-6
-#>   Arc 46ed2af7cdd4186618-8
+#>  VGroup 4f102b1723f2164ef0-10
+#>   Circle 4f102b1723f2164ef0-9
+#>   VGroup 4f102b1723f2164ef0-7
+#>       Dot 4f102b1723f2164ef0-5
+#>       Dot 4f102b1723f2164ef0-6
+#>   Arc 4f102b1723f2164ef0-8
 length(face$submobjects)
 #> [1] 3
 length(face$get_family())

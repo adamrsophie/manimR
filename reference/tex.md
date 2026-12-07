@@ -98,9 +98,12 @@ these functions call.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs LaTeX and dvisvgm.
-MathTex("e^{i\\pi} + 1 = 0")
-Tex("Hello \\LaTeX", color = BLUE)
-} # }
+# \donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  MathTex("e^{i\\pi} + 1 = 0")
+  Tex("Hello \\LaTeX", color = BLUE)
+}
+#> <Tex> 0 points, 1 submobjects
+# }
 ```

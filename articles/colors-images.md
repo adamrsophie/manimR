@@ -265,13 +265,13 @@ random_bright_color()
 #> ManimColor('#909090')
 gen <- RandomColorGenerator(seed = 42)
 c(gen$next_color(), gen$`next`(), gen$next_color())
-#> [1] "#E07A5F" "#9A72AC" "#444444"
+#> [1] "#888888" "#E1A158" "#343434"
 again <- RandomColorGenerator(seed = 42)
 again$next_color() # the same first color
-#> ManimColor('#E07A5F')
+#> ManimColor('#888888')
 traffic <- RandomColorGenerator(seed = 1, sample_colors = c(RED, YELLOW, GREEN))
 replicate(5, traffic$next_color())
-#> [1] "#FC6255" "#83C167" "#FC6255" "#F7D96F" "#FC6255"
+#> [1] "#F7D96F" "#83C167" "#83C167" "#FC6255" "#F7D96F"
 ```
 
 ## ManimColor objects
@@ -845,15 +845,15 @@ writeLines(c(
   '</svg>'), svg_file)
 house <- SVGMobject(svg_file, height = 4)
 print_family(house)
-#>  SVGMobject 3cfa2af7cceb160c88-523
-#>   Rectangle 3cfa2af7cceb160c88-528
-#>   Polygon 3cfa2af7cceb160c88-531
-#>   Rectangle 3cfa2af7cceb160c88-533
-#>   Circle 3cfa2af7cceb160c88-536
-#>   Circle 3cfa2af7cceb160c88-538
-#>   Line 3cfa2af7cceb160c88-540
-#>   VMobject 3cfa2af7cceb160c88-542
-#>   VMobjectFromSVGPath 3cfa2af7cceb160c88-545
+#>  SVGMobject 43332b172312157fe8-523
+#>   Rectangle 43332b172312157fe8-528
+#>   Polygon 43332b172312157fe8-531
+#>   Rectangle 43332b172312157fe8-533
+#>   Circle 43332b172312157fe8-536
+#>   Circle 43332b172312157fe8-538
+#>   Line 43332b172312157fe8-540
+#>   VMobject 43332b172312157fe8-542
+#>   VMobjectFromSVGPath 43332b172312157fe8-545
 ```
 
 By default the result is centered and scaled to `height = 2`; pass

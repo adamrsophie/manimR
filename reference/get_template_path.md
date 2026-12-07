@@ -57,12 +57,8 @@ get_template_names()
 d <- tempfile()
 dir.create(d)
 copy_template_files(d, "Axes")
-#> 
-#>  copied manim.cfg
-#> 
-#> 
-#>  copied main.R
-#> 
+#> copied manim.cfg
+#> copied main.R
 readLines(file.path(d, "main.R"))
 #>  [1] "library(manimR)"                                               
 #>  [2] "AxesTemplate <- R6::R6Class(\"AxesTemplate\", inherit = Scene,"

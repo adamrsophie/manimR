@@ -42,6 +42,13 @@ Render scenes to video, GIF and images, from R or the command line.
 - [`render()`](https://adamrsophie.github.io/manimR/reference/render.md)
   : Render a scene
 
+- [`render_report()`](https://adamrsophie.github.io/manimR/reference/render_report.md)
+  [`write_render_report()`](https://adamrsophie.github.io/manimR/reference/render_report.md)
+  : Report on a render
+
+- [`write_lesson()`](https://adamrsophie.github.io/manimR/reference/write_lesson.md)
+  : Write a lesson page for a rendered movie
+
 - [`render_file()`](https://adamrsophie.github.io/manimR/reference/render_file.md)
   : Render scenes from a script
 
@@ -135,6 +142,10 @@ The base classes, groups and indexing.
   : VGroup
 - [`VDict()`](https://adamrsophie.github.io/manimR/reference/VDictClass.md)
   : VDict
+- [`keyed_mobjects()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  [`update_keyed()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  [`keyed_points()`](https://adamrsophie.github.io/manimR/reference/keyed_mobjects.md)
+  : Mobjects keyed by data
 - [`VectorizedPoint()`](https://adamrsophie.github.io/manimR/reference/VectorizedPointClass.md)
   : VectorizedPoint
 - [`` `[`( ``*`<Mobject>`*`)`](https://adamrsophie.github.io/manimR/reference/sub-.Mobject.md)
@@ -343,6 +354,8 @@ The base classes, groups and indexing.
   : Libraries of LaTeX templates
 - [`tex_to_svg_file()`](https://adamrsophie.github.io/manimR/reference/tex_to_svg_file.md)
   : Compile LaTeX to SVG
+- [`latex_available()`](https://adamrsophie.github.io/manimR/reference/latex_available.md)
+  : Whether LaTeX equations can be typeset
 - [`Typst()`](https://adamrsophie.github.io/manimR/reference/typst.md)
   [`MathTypst()`](https://adamrsophie.github.io/manimR/reference/typst.md)
   : Typst and MathTypst
@@ -1119,5 +1132,7 @@ The base classes, groups and indexing.
   [`renderManim()`](https://adamrsophie.github.io/manimR/reference/manimOutput.md)
   : Show scenes in Shiny apps
 - [`scene_frame()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
+  [`scene_frames()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
+  [`storyboard()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
   [`expect_snapshot_frame()`](https://adamrsophie.github.io/manimR/reference/scene_frame.md)
   : Render one frame of a scene

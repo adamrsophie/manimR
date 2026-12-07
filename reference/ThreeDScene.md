@@ -33,13 +33,19 @@ R6 class generators. A scene class inherits from one of them, and
 Spin <- R6::R6Class("Spin", inherit = ThreeDScene, public = list(
   construct = function() {
     self$set_camera_orientation(phi = 75 * DEGREES, theta = 30 * DEGREES)
-    self$add(Sphere(radius = 1.5)$shift(LEFT * 2), Cube()$shift(RIGHT * 2))
+    self$add(Sphere(radius = 1.5, resolution = c(16, 8))$shift(LEFT * 2), Cube()$shift(RIGHT * 2))
     self$begin_ambient_camera_rotation(rate = 0.5)
-    self$wait(2)
+    self$wait(1)
   }))
-if (FALSE) { # \dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render(Spin, quality = "l")
-} # }
+# \donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render(Spin, quality = "l", frame_rate = 5)
+}
+#> INFO Combining to Movie file.
+#> INFO File ready at '/tmp/RtmpkCRVDy/media/videos/manimR/480p5/Spin.mp4'
+#> INFO Rendered Spin
+#> Played 1 animations
+# }
 ```

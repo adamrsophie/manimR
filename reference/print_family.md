@@ -66,14 +66,16 @@ of the mobject.
 
 ``` r
 print_family(VGroup(Square(), VGroup(Circle(), Dot())))
-#>  VGroup 23e72af7cba2c17758-1962
-#>   Square 23e72af7cba2c17758-1957
-#>   VGroup 23e72af7cba2c17758-1961
-#>       Circle 23e72af7cba2c17758-1959
-#>       Dot 23e72af7cba2c17758-1960
-if (FALSE) { # \dontrun{
-# Needs LaTeX and dvisvgm.
-eq <- MathTex("\\frac{d}{dx}f(x)g(x)=")
-labels <- index_labels(eq[1])
-} # }
+#>  VGroup 27692b1721efb0dd58-3003
+#>   Square 27692b1721efb0dd58-2998
+#>   VGroup 27692b1721efb0dd58-3002
+#>       Circle 27692b1721efb0dd58-3000
+#>       Dot 27692b1721efb0dd58-3001
+# \donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  eq <- MathTex("\\frac{d}{dx}f(x)g(x)=")
+  labels <- index_labels(eq[1])
+}
+# }
 ```

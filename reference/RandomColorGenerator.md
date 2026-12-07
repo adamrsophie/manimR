@@ -33,5 +33,5 @@ its R6 class generator.
 ``` r
 gen <- RandomColorGenerator(42)
 gen$next_color()
-#> ManimColor('#E07A5F')
+#> ManimColor('#888888')
 ```

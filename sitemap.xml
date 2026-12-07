@@ -7,6 +7,7 @@
 <url><loc>https://adamrsophie.github.io/manimR/articles/coming-from-python.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/articles/graphing.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/articles/index.html</loc></url>
+<url><loc>https://adamrsophie.github.io/manimR/articles/kaplan-meier.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/articles/manimR.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/articles/mobjects.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/articles/rendering.html</loc></url>
@@ -115,8 +116,10 @@
 <url><loc>https://adamrsophie.github.io/manimR/reference/interpolate.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/interpolate_color.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/is_closed.html</loc></url>
+<url><loc>https://adamrsophie.github.io/manimR/reference/keyed_mobjects.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/knit_print.manim_output.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/knitr_manim_engine.html</loc></url>
+<url><loc>https://adamrsophie.github.io/manimR/reference/latex_available.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/list_helpers.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/logger.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/make_config_parser.html</loc></url>
@@ -153,6 +156,7 @@
 <url><loc>https://adamrsophie.github.io/manimR/reference/remove_invisible_chars.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/render.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/render_file.html</loc></url>
+<url><loc>https://adamrsophie.github.io/manimR/reference/render_report.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/rotation.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/rstudio_addins.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/scene_frame.html</loc></url>
@@ -174,5 +178,6 @@
 <url><loc>https://adamrsophie.github.io/manimR/reference/upstream_modules.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/value_from_string.html</loc></url>
 <url><loc>https://adamrsophie.github.io/manimR/reference/with_manim_config.html</loc></url>
+<url><loc>https://adamrsophie.github.io/manimR/reference/write_lesson.html</loc></url>
 </urlset>
 

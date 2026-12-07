@@ -224,6 +224,25 @@ All coordinate systems share these methods (`CoordinateSystemClass`):
 `get_vertical_lines_to_graph()` and `get_T_label()`. `Axes` adds
 `plot_line_graph()`.
 
+`Axes` also has three helpers for statistical graphics, which take data
+coordinates:
+
+- `plot_step(x, y, x_end = NULL, color, ...)` draws a right-continuous
+  step function: `y[i]` holds from `x[i]` up to `x[i + 1]`, where it
+  jumps vertically, as an empirical distribution or a survival curve.
+  The last value holds to `x_end` (the end of the x axis by default).
+  `x` must increase strictly.
+
+- `plot_band(x, lower, upper, color, opacity = 0.3, step = FALSE, ...)`
+  fills the region between two curves, such as a confidence band; with
+  `step = TRUE` the edges are step functions as in `plot_step()`.
+
+- `plot_intervals(at, lower, upper, estimate = NULL, horizontal = FALSE, color, cap = 0.1, dot_radius, ...)`
+  draws an interval for each value of `at`, with caps `cap` long (in
+  scene units) and a dot at each estimate. With `horizontal = TRUE` the
+  intervals run along x at heights `at`, as in a forest plot. It returns
+  a `VGroup` with one `VGroup` per interval.
+
 Shapes follow upstream: `c2p(x, y)` with numbers, or `c2p(c(x, y))`,
 returns one point; `c2p(m)` with an n x k matrix whose rows are
 coordinates returns an n x 3 matrix of points; `c2p(xs, ys)` with

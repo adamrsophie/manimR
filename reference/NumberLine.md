@@ -160,8 +160,11 @@ returns a vector.
 l <- NumberLine(x_range = c(-5, 5, 1), length = 10)
 l$n2p(2)
 #> [1] 2 0 0
-if (FALSE) { # \dontrun{
-# The numbers are typeset with LaTeX.
-NumberLine(x_range = c(-5, 5, 1), length = 10, include_numbers = TRUE)
-} # }
+# \donttest{
+if (latex_available()) {
+  # The numbers are typeset with LaTeX.
+  NumberLine(x_range = c(-5, 5, 1), length = 10, include_numbers = TRUE)
+}
+#> <NumberLine> 4 points, 2 submobjects
+# }
 ```

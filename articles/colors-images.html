@@ -12,9 +12,9 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Space_Grotesk-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Space_Grotesk-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Colors, images, SVG and point clouds">
@@ -57,6 +57,9 @@
     <li><a class="dropdown-item" href="../articles/rendering.html">Rendering, configuration and output</a></li>
     <li><a class="dropdown-item" href="../articles/rstudio-knitr-shiny.html">RStudio, knitr, Quarto and Shiny</a></li>
     <li><a class="dropdown-item" href="../articles/utilities.html">Math and utility functions</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Recipes</h6></li>
+    <li><a class="dropdown-item" href="../articles/kaplan-meier.html">A Kaplan-Meier walkthrough</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -322,13 +325,13 @@ given. Its generator is <code>RandomColorGeneratorClass</code>.</p>
 <span><span class="co">#&gt; ManimColor('#909090')</span></span>
 <span><span class="va">gen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/RandomColorGenerator.html">RandomColorGenerator</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">gen</span><span class="op">$</span><span class="fu">next_color</span><span class="op">(</span><span class="op">)</span>, <span class="va">gen</span><span class="op">$</span><span class="fu">`next`</span><span class="op">(</span><span class="op">)</span>, <span class="va">gen</span><span class="op">$</span><span class="fu">next_color</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "#E07A5F" "#9A72AC" "#444444"</span></span>
+<span><span class="co">#&gt; [1] "#888888" "#E1A158" "#343434"</span></span>
 <span><span class="va">again</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/RandomColorGenerator.html">RandomColorGenerator</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">again</span><span class="op">$</span><span class="fu">next_color</span><span class="op">(</span><span class="op">)</span> <span class="co"># the same first color</span></span>
-<span><span class="co">#&gt; ManimColor('#E07A5F')</span></span>
+<span><span class="co">#&gt; ManimColor('#888888')</span></span>
 <span><span class="va">traffic</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/RandomColorGenerator.html">RandomColorGenerator</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span>, sample_colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">RED</span>, <span class="va">YELLOW</span>, <span class="va">GREEN</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">5</span>, <span class="va">traffic</span><span class="op">$</span><span class="fu">next_color</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "#FC6255" "#83C167" "#FC6255" "#F7D96F" "#FC6255"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "#F7D96F" "#83C167" "#83C167" "#FC6255" "#F7D96F"</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -843,15 +846,15 @@ to a temporary file so the example is self contained.</p>
 <span>  <span class="st">'&lt;/svg&gt;'</span><span class="op">)</span>, <span class="va">svg_file</span><span class="op">)</span></span>
 <span><span class="va">house</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/SVGMobjectClass.html">SVGMobject</a></span><span class="op">(</span><span class="va">svg_file</span>, height <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/print_family.html">print_family</a></span><span class="op">(</span><span class="va">house</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  SVGMobject 3cfa2af7cceb160c88-523</span></span>
-<span><span class="co">#&gt;   Rectangle 3cfa2af7cceb160c88-528</span></span>
-<span><span class="co">#&gt;   Polygon 3cfa2af7cceb160c88-531</span></span>
-<span><span class="co">#&gt;   Rectangle 3cfa2af7cceb160c88-533</span></span>
-<span><span class="co">#&gt;   Circle 3cfa2af7cceb160c88-536</span></span>
-<span><span class="co">#&gt;   Circle 3cfa2af7cceb160c88-538</span></span>
-<span><span class="co">#&gt;   Line 3cfa2af7cceb160c88-540</span></span>
-<span><span class="co">#&gt;   VMobject 3cfa2af7cceb160c88-542</span></span>
-<span><span class="co">#&gt;   VMobjectFromSVGPath 3cfa2af7cceb160c88-545</span></span></code></pre></div>
+<span><span class="co">#&gt;  SVGMobject 43332b172312157fe8-523</span></span>
+<span><span class="co">#&gt;   Rectangle 43332b172312157fe8-528</span></span>
+<span><span class="co">#&gt;   Polygon 43332b172312157fe8-531</span></span>
+<span><span class="co">#&gt;   Rectangle 43332b172312157fe8-533</span></span>
+<span><span class="co">#&gt;   Circle 43332b172312157fe8-536</span></span>
+<span><span class="co">#&gt;   Circle 43332b172312157fe8-538</span></span>
+<span><span class="co">#&gt;   Line 43332b172312157fe8-540</span></span>
+<span><span class="co">#&gt;   VMobject 43332b172312157fe8-542</span></span>
+<span><span class="co">#&gt;   VMobjectFromSVGPath 43332b172312157fe8-545</span></span></code></pre></div>
 <p>By default the result is centered and scaled to
 <code>height = 2</code>; pass <code>height</code> or <code>width</code>
 to choose the size and <code>should_center = FALSE</code> to keep the

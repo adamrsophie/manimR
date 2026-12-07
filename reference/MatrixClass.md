@@ -111,9 +111,12 @@ these functions call.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs LaTeX and dvisvgm.
-Matrix(list(list(2, "\\pi"), list(-1, 1)))
-IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
-} # }
+# \donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  Matrix(list(list(2, "\\pi"), list(-1, 1)))
+  IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
+}
+#> <IntegerMatrix> 0 points, 3 submobjects
+# }
 ```

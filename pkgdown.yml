@@ -7,6 +7,7 @@ articles:
   articles/colors-images: colors-images.html
   articles/coming-from-python: coming-from-python.html
   articles/graphing: graphing.html
+  articles/kaplan-meier: kaplan-meier.html
   manimR: manimR.html
   articles/mobjects: mobjects.html
   articles/rendering: rendering.html
@@ -14,7 +15,7 @@ articles:
   articles/text-and-math: text-and-math.html
   articles/updaters: updaters.html
   articles/utilities: utilities.html
-last_built: 2026-11-14T02:46Z
+last_built: 2026-12-07T21:15Z
 urls:
   reference: https://adamrsophie.github.io/manimR/reference
   article: https://adamrsophie.github.io/manimR/articles

@@ -23,5 +23,5 @@ returns the names invisibly.
 
 ``` r
 list_plugins()
-#> Plugins: 
+#> Plugins:
 ```

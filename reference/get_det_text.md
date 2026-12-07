@@ -41,9 +41,11 @@ A
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Needs LaTeX and dvisvgm.
-m <- Matrix(rbind(c(2, 0), c(-1, 1)))
-det <- get_det_text(m, determinant = 3, initial_scale_factor = 1)
-} # }
+# \donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  m <- Matrix(rbind(c(2, 0), c(-1, 1)))
+  det <- get_det_text(m, determinant = 3, initial_scale_factor = 1)
+}
+# }
 ```

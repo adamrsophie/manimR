@@ -52,12 +52,19 @@ writeLines(c(
 # The last frame as a PNG file in the session's temporary directory.
 render_file(file, "SquareToCircle", quality = "l", format = "png", media_dir = tempdir())
 #> Rendering SquareToCircle ...
-#> INFO File ready at '/tmp/Rtmp2efvrb/images/file23e732ac5fd4/SquareToCircle_manimR_v0.1.0.png'
+#> INFO File ready at '/tmp/RtmpkCRVDy/images/file27692630f51/SquareToCircle_manimR_v0.1.0.png'
 #> INFO Rendered SquareToCircle
 #> Played 1 animations
-if (FALSE) { # \dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render_file(file, "SquareToCircle", quality = "l", preview = TRUE)
-} # }
+# \donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render_file(file, "SquareToCircle", quality = "l")
+}
+#> Rendering SquareToCircle ...
+#> INFO Combining to Movie file.
+#> INFO File ready at '/tmp/RtmpkCRVDy/media/videos/file27692630f51/480p15/SquareToCircle.mp4'
+#> INFO Rendered SquareToCircle
+#> Played 1 animations
+# }
 ```
