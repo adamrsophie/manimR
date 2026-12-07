@@ -29,6 +29,18 @@
 #' @param module_name Folder name under `<media_dir>/videos/` and `<media_dir>/images/`;
 #'   [render_file()] uses the script name. Defaults to `"manimR"`.
 #' @param scene_name Name used for output files; defaults to the scene class name.
+#' @param workers Number of processes that draw the plays of a video. With
+#'   more than one, forked workers (on Linux and macOS; Windows renders in
+#'   one process) each draw every `workers`-th play that is not cached into
+#'   the partial movie cache, stepping through the other plays without
+#'   drawing them; this render then joins the cached segments. It needs
+#'   caching, and pays off when drawing dominates (long plays, high
+#'   quality). A scene with random parts should set `seed`, so the workers
+#'   and this render make the same plays.
+#' @param progress Optional function called after each play with one
+#'   argument, the play's row of the timeline in [render_report()] (a
+#'   one-row data frame with `play`, `cached`, `reason`, `seconds`,
+#'   `section`, `frames`, `start` and `end`).
 #' @param ... Further [manim_config()] settings for this render, such as
 #'   `background_color`, `frame_rate`, `save_sections` or `dry_run`.
 #' @return The path of the artifact, invisibly, with class `manim_output`;
@@ -38,13 +50,30 @@
 #' # The last frame as a PNG file in the session's temporary directory.
 #' render(function(self) self$play(Create(Circle())), quality = "l", format = "png",
 #'        media_dir = tempdir())
-#' \dontrun{
-#' # A video in the media folder (by default in the session's temporary
-#' # directory); this needs ffmpeg.
-#' render(function(self) self$play(Create(Circle())), quality = "l")
+#' \donttest{
+#' if (nzchar(Sys.which("ffmpeg"))) {
+#'   # A video in the media folder (by default in the session's temporary
+#'   # directory); this needs ffmpeg.
+#'   render(function(self) self$play(Create(Circle())), quality = "l")
+#' }
 #' }
 render <- function(scene, quality = NULL, format = NULL, output_file = NULL, save_last_frame = NULL,
-                   preview = NULL, transparent = NULL, module_name = NULL, scene_name = NULL, ...) {
+                   preview = NULL, transparent = NULL, module_name = NULL, scene_name = NULL, progress = NULL,
+                   workers = 1, ...) {
+  if (!is.numeric(workers) || length(workers) != 1 || workers < 1) stop("`workers` must be a positive number.", call. = FALSE)
+  workers <- as.integer(workers)
+  if (workers > 1 && is.null(.manim$parallel_part) && .Platform$OS.type == "unix") {
+    # Arguments are evaluated here, once: a fork evaluating a promise such
+    # as media_dir = tempfile() would get its own value.
+    args <- c(list(scene, quality = quality, format = format, output_file = output_file,
+                   save_last_frame = save_last_frame, preview = FALSE, transparent = transparent,
+                   module_name = module_name, scene_name = scene_name), list(...))
+    render_parallel_parts(workers, function() do.call(render, args))
+  }
+  if (!is.null(progress) && !is.function(progress)) stop("`progress` must be a function.", call. = FALSE)
+  old_progress <- .manim$progress
+  .manim$progress <- progress
+  on.exit(.manim$progress <- old_progress, add = TRUE)
   settings <- list(...)
   if (!is.null(quality)) settings$quality <- quality
   if (!is.null(format)) settings$format <- format
@@ -54,6 +83,7 @@ render <- function(scene, quality = NULL, format = NULL, output_file = NULL, sav
   if (!is.null(module_name)) settings$module_name <- module_name
   if (!is.null(preview)) settings$preview <- preview
   is_instance <- inherits(scene, "Scene")
+  fixed <- character()
   if (is_instance) {
     # As upstream, a scene reads the camera settings when it is created, so
     # they cannot change an existing instance.
@@ -66,21 +96,58 @@ render <- function(scene, quality = NULL, format = NULL, output_file = NULL, sav
               "or set manim_config() before creating the scene.", call. = FALSE)
     }
   }
+  started <- proc.time()[[3]]
+  report <- NULL
+  obj <- NULL
   out <- with_manim_config(settings, {
-    repeat {
-      obj <- instantiate_scene(scene)
-      if (!is.null(scene_name)) obj$scene_name_override <- scene_name
-      # The output settings of this call apply to a scene created earlier too.
-      if (is_instance || !is.null(scene_name)) obj$init_output()
-      res <- obj$get_manager()$render()
-      # An interactive rerun renders a new scene of the same class, as
-      # upstream's command line does.
-      if (!isTRUE(res) || is_instance) break
-    }
+    # A failed render keeps a report for render_report(); the error goes on.
+    withCallingHandlers({
+      repeat {
+        obj <- instantiate_scene(scene)
+        if (!is.null(scene_name)) obj$scene_name_override <- scene_name
+        # The output settings of this call apply to a scene created earlier too.
+        if (is_instance || !is.null(scene_name)) obj$init_output()
+        res <- obj$get_manager()$render()
+        # An interactive rerun renders a new scene of the same class, as
+        # upstream's command line does.
+        if (!isTRUE(res) || is_instance) break
+      }
+    }, error = function(e) {
+      if (!is.null(obj)) {
+        .manim$last_report <- tryCatch(render_report_of(obj, settings, proc.time()[[3]] - started, fixed,
+                                                        error = conditionMessage(e)),
+                                       error = function(e2) NULL)
+      }
+    })
+    report <- render_report_of(obj, settings, proc.time()[[3]] - started, fixed)
     if (isTRUE(res)) NULL else res
   })
+  .manim$last_report <- report
   if (is.null(out)) return(invisible(NULL))
-  invisible(structure(normalizePath(out, mustWork = FALSE), class = "manim_output"))
+  invisible(structure(normalizePath(out, mustWork = FALSE), class = "manim_output", report = report))
+}
+
+# Runs `run` (a render of the same scene) in `workers` forked processes, the
+# k-th drawing the plays whose index is k modulo `workers`.
+render_parallel_parts <- function(workers, run) {
+  res <- parallel::mclapply(seq_len(workers) - 1L, function(k) {
+    .manim$parallel_part <- c(workers, k)
+    tryCatch({
+      suppressMessages(run())
+      NULL
+    }, error = function(e) conditionMessage(e))
+  }, mc.cores = workers, mc.preschedule = FALSE)
+  errors <- unique(unlist(Filter(is.character, res)))
+  # A worker that failed leaves its plays to this render, which reports
+  # the error itself if it happens again.
+  if (length(errors)) logger$warning("A render worker failed: %s", errors[1])
+  invisible(NULL)
+}
+
+# In a worker of render(workers = ), whether a play belongs to another one.
+parallel_part_skips <- function(index) {
+  part <- .manim$parallel_part
+  !is.null(part) && index %% part[1] != part[2]
 }
 
 instantiate_scene <- function(scene) {
@@ -100,9 +167,12 @@ print.manim_output <- function(x, ...) {
 #'
 #' In a knitr document, the value of [render()] printed at the end of an `r`
 #' chunk is embedded: a video player for MP4, WebM and MOV files in HTML
-#' output, an image for GIF and PNG files (and a note with the path in other
-#' output formats). The file is copied next to the chunk's figures, under a
-#' name made of the chunk label and a hash of its contents.
+#' output, an image for GIF and PNG files, and a note with the path for a
+#' video in other output formats. The `manim` chunk engine differs there: it
+#' renders a GIF for Markdown and Word and the last frame for LaTeX, so use
+#' the engine, or `render(format = "gif")`, for documents that are not HTML.
+#' The file is copied next to the chunk's figures, under a name made of the
+#' chunk label and a hash of its contents.
 #'
 #' @param x A `manim_output`, the value of [render()].
 #' @param options knitr chunk options; `out.width` sets the width.

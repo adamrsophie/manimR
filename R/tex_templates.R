@@ -82,9 +82,11 @@
 #' names(TexTemplateLibrary())
 #' tpl <- TexFontTemplates()$french_cursive
 #' tpl$description
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' MathTex("x^2 + y^2 = 1", tex_template = TexFontTemplates()$latin_modern_tw)
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   MathTex("x^2 + y^2 = 1", tex_template = TexFontTemplates()$latin_modern_tw)
+#' }
 #' }
 TexTemplateLibrary <- function() tex_templates_from_specs(tex_library_specs)
 

@@ -42,6 +42,10 @@ articles:
   - articles/rendering
   - articles/rstudio-knitr-shiny
   - articles/utilities
+- title: Recipes
+  navbar: Recipes
+  contents:
+  - articles/kaplan-meier
 reference:
 - title: Scenes
   desc: Scene classes and the scene manager.
@@ -61,6 +65,8 @@ reference:
   desc: Render scenes to video, GIF and images, from R or the command line.
   contents:
   - render
+  - render_report
+  - write_lesson
   - render_file
   - find_scenes
   - manim_cli
@@ -89,6 +95,7 @@ reference:
   - GroupClass
   - VGroupClass
   - VDictClass
+  - keyed_mobjects
   - VectorizedPointClass
   - '`[.Mobject`'
   - print_family
@@ -119,6 +126,7 @@ reference:
   - TexTemplateClass
   - TexTemplateLibrary
   - tex_to_svg_file
+  - latex_available
   - typst
   - typst_to_svg_file
   - CodeClass

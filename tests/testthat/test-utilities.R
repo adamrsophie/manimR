@@ -206,7 +206,7 @@ test_that("3D VMobject corners and normals match upstream (0 based indices)", {
 
 test_that("print_family prints the tree with one tab per level", {
   g <- VGroup(Square(), VGroup(Circle(), Dot()))
-  out <- capture.output(res <- print_family(g))
+  out <- sub("\n$", "", capture_messages(res <- print_family(g)))
   expect_identical(res, g)
   expect_length(out, 5)
   expect_match(out[1], paste0("^ VGroup ", g$mob_id, "$"))

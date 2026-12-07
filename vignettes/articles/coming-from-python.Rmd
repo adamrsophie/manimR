@@ -604,8 +604,9 @@ the quality flags `-ql`, `-qm`, `-qh`, `-qp`, `-qk`, and `-p`, `-s`, `-t`,
 configuration file, `--name=value` for any other setting, clustered flags
 such as `-pql`, and the subcommands `checkhealth`, `cfg`, `init`, `plugins`
 and `cache clear`. Like `manim`, it reads `manim.cfg` from the working
-directory; manimR also reads that file, and the user wide
-`~/.config/manim/manim.cfg`, when it loads, as `import manim` does.
+directory; manimR also reads that file, and the user wide `manim.cfg` in
+`tools::R_user_dir("manimR", "config")`, when it loads, as `import manim`
+does.
 
 Output follows upstream 0.22.1 too: `format` is `"auto"` by default (MP4,
 or MOV for a transparent render), `"png"` (or `-s`) saves only the last

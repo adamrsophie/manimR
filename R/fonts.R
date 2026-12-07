@@ -25,10 +25,12 @@
 #' @return The font family name, invisibly.
 #' @export
 #' @examples
-#' \dontrun{
-#' # Needs a font file of your own.
-#' family <- register_font("fonts/MyFont-Regular.ttf")
-#' Text("Hello", font = family)
+#' \donttest{
+#' if (nrow(fonts <- systemfonts::system_fonts())) {
+#'   # Registers the first font file installed on this computer.
+#'   family <- register_font(fonts$path[1])
+#'   Text("Hello", font = family)
+#' }
 #' }
 register_font <- function(font_file) {
   candidates <- c(font_file, file.path("assets", "fonts", font_file), file.path("fonts", font_file))

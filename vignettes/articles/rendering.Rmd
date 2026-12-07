@@ -356,7 +356,7 @@ output.
 
 A project can keep its settings in a `manim.cfg` file, written in the
 format Python manim uses. As `import manim` does, manimR reads the user wide
-file (`~/.config/manim/manim.cfg`) and the `manim.cfg` of the working
+file (`manim.cfg` in `tools::R_user_dir("manimR", "config")`) and the `manim.cfg` of the working
 directory when it loads; `config_file_paths()` gives both locations.
 `manim_cli()` reads the working directory's file too, and
 `digest_config_file()` reads any such file from R:
@@ -718,9 +718,9 @@ The other subcommands of `manim` work too:
 | Command | What it does |
 | --- | --- |
 | `checkhealth` | Reports the programs manimR uses, as `manim_check()` |
-| `cfg show`, `cfg write`, `cfg export --dir DIR` | Print the settings, or write them to a `manim.cfg` |
+| `cfg show`, `cfg write`, `cfg export --dir DIR` | Report the settings, or write them to a `manim.cfg` |
 | `init project NAME` | Create a project folder with `main.R` and a `manim.cfg` |
-| `init scene NAME [FILE]` | Add a scene template to `FILE` (`main.R` by default) |
+| `init scene NAME FILE` | Add a scene template to `FILE` |
 | `plugins -l` | List installed plugins |
 | `cache clear FILE SCENE ...` | Delete the cached segments of the scenes (with `-q` and `--media-dir`) |
 | `--version` | Print the version |

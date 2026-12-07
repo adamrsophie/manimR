@@ -67,10 +67,12 @@ matrix_to_mobject <- function(matrix) MathTex(matrix_to_tex_string(matrix))
 #' @param ... Passed to [VMobject()].
 #' @export
 #' @examples
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' Matrix(list(list(2, "\\pi"), list(-1, 1)))
-#' IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   Matrix(list(list(2, "\\pi"), list(-1, 1)))
+#'   IntegerMatrix(rbind(c(3.7, 2), c(42.2, 12)), left_bracket = "(", right_bracket = ")")
+#' }
 #' }
 MatrixClass <- R6::R6Class("Matrix", inherit = VMobjectClass, lock_objects = FALSE,
   public = list(
@@ -227,10 +229,12 @@ MobjectMatrix <- function(matrix, element_to_mobject = function(m) m, ...) {
 #' @return A [VGroup()].
 #' @export
 #' @examples
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' m <- Matrix(rbind(c(2, 0), c(-1, 1)))
-#' det <- get_det_text(m, determinant = 3, initial_scale_factor = 1)
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   m <- Matrix(rbind(c(2, 0), c(-1, 1)))
+#'   det <- get_det_text(m, determinant = 3, initial_scale_factor = 1)
+#' }
 #' }
 get_det_text <- function(matrix, determinant = NULL, background_rect = FALSE, initial_scale_factor = 2) {
   parens <- MathTex("(", ")")

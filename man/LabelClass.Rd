@@ -75,9 +75,11 @@ distance in \verb{$radius}.
 }
 \examples{
 Label(Text("Label Text"), box_config = list(color = BLUE, fill_opacity = 0.75))$scale(3)
-\dontrun{
-# A label given as a string is typeset with LaTeX.
-LabeledLine("0.5", label_position = 0.8, label_config = list(font_size = 20),
-            start = LEFT + DOWN, end = RIGHT + UP)
+\donttest{
+if (latex_available()) {
+  # A label given as a string is typeset with LaTeX.
+  LabeledLine("0.5", label_position = 0.8, label_config = list(font_size = 20),
+              start = LEFT + DOWN, end = RIGHT + UP)
+}
 }
 }

@@ -47,7 +47,8 @@ RendererCapabilities <- function(live_preview = FALSE) list(live_preview = isTRU
 # settings from the current configuration, checked against what the renderer
 # can do. The Cairo style renderer has no live preview window (manimR's
 # interactive window is scene$interactive_embed()).
-resolve_render_session <- function(capabilities = RendererCapabilities(), renderer_name = "CairoRenderer") {
+resolve_render_session <- function(capabilities = RendererCapabilities(), renderer_name = "CairoRenderer",
+                                   pixel_shape = NULL, frame_rate = NULL) {
   live <- isTRUE(cfg("live_preview")) || isTRUE(cfg("enable_gui"))
   dry <- isTRUE(cfg("dry_run"))
   transparent <- isTRUE(cfg("transparent"))
@@ -82,8 +83,11 @@ resolve_render_session <- function(capabilities = RendererCapabilities(), render
   if (presentation$show_in_file_browser && !output$enabled) {
     stop("show_in_file_browser requires a media artifact.", call. = FALSE)
   }
-  encoder <- resolve_video_encoder(output, width = cfg("pixel_width"), height = cfg("pixel_height"),
-                                   frame_rate = cfg("frame_rate"), codec = cfg("video_codec") %||% "auto",
+  # The size and frame rate of the frames the scene draws, which a scene
+  # object keeps from when it was created.
+  pixel_shape <- pixel_shape %||% c(cfg("pixel_width"), cfg("pixel_height"))
+  encoder <- resolve_video_encoder(output, width = pixel_shape[1], height = pixel_shape[2],
+                                   frame_rate = frame_rate %||% cfg("frame_rate"), codec = cfg("video_codec") %||% "auto",
                                    pixel_format = cfg("pixel_format") %||% "auto",
                                    options = cfg("video_encoder_options"))
   list(output = output, presentation = presentation, dry_run = dry, video_encoder = encoder)
@@ -498,8 +502,7 @@ digest_cfg <- function(parsed) {
 #' working directory, in that order. `config_file_paths()` gives the three
 #' locations of upstream: the library wide `default.cfg` (shipped with
 #' manimR, whose values are its built in defaults),
-#' `~/.config/manim/manim.cfg` (on Windows
-#' `~/AppData/Roaming/Manim/manim.cfg`) and `manim.cfg`. [manim_cli()] reads
+#' `manim.cfg` in `tools::R_user_dir("manimR", "config")` and `manim.cfg`. [manim_cli()] reads
 #' the working directory's file again, or the one given with
 #' `-c`/`--config_file`. [make_config_parser()] merges the three files.
 #'
@@ -524,11 +527,7 @@ digest_config_file <- function(filename) {
 #' @rdname digest_config_file
 #' @export
 config_file_paths <- function() {
-  user_wide <- if (.Platform$OS.type == "windows") {
-    file.path(path.expand("~"), "AppData", "Roaming", "Manim", "manim.cfg")
-  } else {
-    file.path(path.expand("~"), ".config", "manim", "manim.cfg")
-  }
+  user_wide <- file.path(tools::R_user_dir("manimR", "config"), "manim.cfg")
   c(library_wide = system.file("default.cfg", package = "manimR", mustWork = TRUE), user_wide = user_wide,
     folder_wide = "manim.cfg")
 }

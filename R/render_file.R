@@ -67,10 +67,12 @@ find_scenes <- function(file = NULL, envir = NULL) {
 #'   "})"), file)
 #' # The last frame as a PNG file in the session's temporary directory.
 #' render_file(file, "SquareToCircle", quality = "l", format = "png", media_dir = tempdir())
-#' \dontrun{
-#' # A video in the media folder (by default in the session's temporary
-#' # directory); this needs ffmpeg.
-#' render_file(file, "SquareToCircle", quality = "l", preview = TRUE)
+#' \donttest{
+#' if (nzchar(Sys.which("ffmpeg"))) {
+#'   # A video in the media folder (by default in the session's temporary
+#'   # directory); this needs ffmpeg.
+#'   render_file(file, "SquareToCircle", quality = "l")
+#' }
 #' }
 render_file <- function(file, scenes = NULL, ..., found = NULL) {
   found <- found %||% find_scenes(file)
@@ -156,8 +158,8 @@ cli_option <- function(flag) {
 
 # Asks which scenes to render, as upstream's prompt_user_for_choice().
 prompt_scene_choice <- function(names, input = NULL) {
-  for (i in seq_along(names)) cat(i, ": ", names[i], "\n", sep = "")
-  cat(CHOOSE_NUMBER_MESSAGE)
+  for (i in seq_along(names)) message(i, ": ", names[i])
+  message(CHOOSE_NUMBER_MESSAGE)
   answer <- input %||% {
     con <- if (interactive()) stdin() else file("stdin")
     if (!interactive()) on.exit(close(con), add = TRUE)
@@ -206,16 +208,17 @@ prompt_scene_choice <- function(names, input = NULL) {
 #'
 #' The other subcommands of `manim`:
 #' * `checkhealth` reports the programs manimR uses ([manim_check()]).
-#' * `cfg show` prints the config files read and every setting of
-#'   [make_config_parser()]. `cfg write [-l user|cwd] [-o]` asks for each
+#' * `cfg show` reports, as messages, the config files read and every
+#'   setting of [make_config_parser()]. `cfg write [-l user|cwd] [-o]` asks for each
 #'   value (Enter keeps it) and writes the user wide file or `manim.cfg` in
-#'   the working directory; `-o` opens the file instead of asking.
-#'   `cfg export [-d DIR]` runs `cfg write` and copies its file into `DIR`.
+#'   the working directory (without `-l` it asks which, and needs an
+#'   answer); `-o` opens the file instead of asking for values.
+#'   `cfg export -d DIR` asks for the values and writes `manim.cfg` in `DIR`.
 #' * `init project [NAME] [-d]` asks for a template, the frame rate,
 #'   background and resolution (`-d` takes upstream's defaults: 1920 x 1080
 #'   at 30 fps) and creates `NAME` with `main.R` and `manim.cfg`.
-#'   `init scene NAME [FILE]` asks for a template and appends it to `FILE`
-#'   (`main.R`). See [get_template_names()].
+#'   `init scene NAME FILE` asks for a template and appends it to `FILE`.
+#'   See [get_template_names()].
 #' * `plugins -l` lists installed plugins ([list_plugins()]).
 #' * `cache clear FILE SCENE ...` deletes the partial movie files of those
 #'   scenes, for the quality (`-q`), resolution (`-r W,H`), frame rate
@@ -234,7 +237,7 @@ manim_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   usage <- paste("Usage: Rscript -e 'manimR::manim_cli()' FILE [SCENE ...] [OPTIONS]",
                  "See ?manim_cli for the options.\n")
   if (!length(args) || args[1] %in% c("-h", "--help")) {
-    cat(usage)
+    message(usage)
     return(invisible(NULL))
   }
   # --name=value is --name value.
@@ -249,7 +252,7 @@ manim_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   splash <- !"--hide-splash" %in% args
   args <- args[!args %in% c("--show-splash", "--hide-splash")]
   if (!length(args)) {
-    cat(usage)
+    message(usage)
     return(invisible(NULL))
   }
   show_splash(splash)
@@ -365,14 +368,14 @@ manim_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     manim_config(scene_names = chosen)
     out <- render_file(file, chosen, found = found)
   })
-  for (o in out) cat("File ready at", o, "\n")
+  for (o in out) message("File ready at ", o)
   invisible(out)
 }
 
 # The splash message of upstream's main group: the version, before any
 # command.
 show_splash <- function(value) {
-  if (isTRUE(value)) cat("manimR v", as.character(utils::packageVersion("manimR")), "\n\n", sep = "")
+  if (isTRUE(value)) message("manimR v", as.character(utils::packageVersion("manimR")))
   invisible(NULL)
 }
 
@@ -402,8 +405,12 @@ cli_subcommand <- function(args) {
           }
           cfg_write(level, openfile = flag(c("-o", "--open")))
         },
-        export = cfg_export(opt(c("-d", "--directory", "--dir"), ".")),
-        stop("Use `cfg show`, `cfg write [-l user|cwd] [-o]` or `cfg export [-d DIR]`.", call. = FALSE)
+        export = {
+          directory <- opt(c("-d", "--directory", "--dir"))
+          if (is.null(directory)) stop("cfg export needs -d DIR.", call. = FALSE)
+          cfg_export(directory)
+        },
+        stop("Use `cfg show`, `cfg write [-l user|cwd] [-o]` or `cfg export -d DIR`.", call. = FALSE)
       )
     },
     init = {
@@ -413,9 +420,10 @@ cli_subcommand <- function(args) {
         init_project(pos[1], default_settings = any(rest[-1] %in% c("-d", "--default")))
       } else if (what == "scene") {
         if (is.na(pos[1])) stop("init scene needs a SCENE name.", call. = FALSE)
+        if (is.na(pos[2])) stop("init scene needs a FILE to write the scene to.", call. = FALSE)
         init_scene(pos[1], pos[2])
       } else {
-        stop("Use `init project [NAME] [-d]` or `init scene NAME [FILE]`.", call. = FALSE)
+        stop("Use `init project [NAME] [-d]` or `init scene NAME FILE`.", call. = FALSE)
       }
     },
     plugins = {
@@ -471,7 +479,7 @@ cli_subcommand <- function(args) {
           dir <- get_dir("partial_movie_dir", module_name = module, scene_name = scene)
           n <- length(list.files(dir))
           unlink(dir, recursive = TRUE)
-          cat("Removed ", n, " cached segment(s) for ", scene, " from ", dir, ".\n", sep = "")
+          message("Removed ", n, " cached segment(s) for ", scene, " from ", dir, ".")
           dir
         }, "")
         invisible(cleared)

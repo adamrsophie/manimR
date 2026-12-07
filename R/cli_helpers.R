@@ -6,7 +6,7 @@
 # sessions, which every prompt reads as "keep the default".
 cli_input <- function(prompt = "") {
   if (interactive()) readline(prompt) else {
-    cat(prompt)
+    message(prompt)
     ""
   }
 }
@@ -176,7 +176,7 @@ select_resolution <- function() {
     choice <- cli_input(paste0("\nSelect resolution:\n (", paste(labels, collapse = ", "), "): "))
     if (!nzchar(choice)) choice <- "480p"
     if (choice %in% labels) break
-    cat("Error: '", choice, "' is not one of ", paste(sprintf("'%s'", labels), collapse = ", "), ".\n", sep = "")
+    message("Error: '", choice, "' is not one of ", paste(sprintf("'%s'", labels), collapse = ", "), ".")
   }
   as.integer(opts[[match(choice, labels)]])
 }
@@ -254,15 +254,17 @@ make_config_parser <- function(custom_file = NULL) {
 RICH_NON_STYLE_ENTRIES <- c("log.width", "log.height", "log.timestamps")
 
 # `manim cfg write`: asks for every value of the merged config and writes it
-# to the user wide file or to manim.cfg in the working directory.
-cfg_write <- function(level = NULL, openfile = FALSE) {
+# to the user wide file, to manim.cfg in the working directory, or to `path`.
+# Without `level` or `path` it asks where; an answer is required, so nothing
+# is written to the working directory by default.
+cfg_write <- function(level = NULL, openfile = FALSE, path = NULL) {
   paths <- config_file_paths()
-  cat("Manim Configuration File Writer\n")
+  message("Manim Configuration File Writer")
   parser <- make_config_parser()
   if (!openfile) {
     action <- "save this as"
     for (category in names(parser)) {
-      cat(category, "\n", sep = "")
+      message(category)
       default <- parser[[category]]
       if (category == "logger") default <- replace_keys(default)
       for (key in names(default)) {
@@ -277,7 +279,7 @@ cfg_write <- function(level = NULL, openfile = FALSE) {
         temp <- cli_input(prompt)
         if (nzchar(temp)) {
           while (nzchar(temp) && !is_expected_datatype(temp, default[[key]], style)) {
-            cat("Invalid ", desc, ". Try again.\n", sep = "")
+            message("Invalid ", desc, ". Try again.")
             temp <- cli_input(paste0("Enter the ", desc, " for ", key, ":"))
           }
           if (nzchar(temp)) default[[key]] <- temp
@@ -289,21 +291,26 @@ cfg_write <- function(level = NULL, openfile = FALSE) {
   } else {
     action <- "open"
   }
-  answer <- if (is.null(level)) {
-    cli_input(paste0("Do you want to ", action, " the default config for this User?(y/n)[n]"))
+  answer <- if (is.null(level) && is.null(path)) {
+    tolower(cli_input(paste0("Do you want to ", action, " the default config for this User?(y/n)")))
   } else ""
-  if (tolower(answer) == "y" || identical(level, "user")) {
+  if (is.null(level) && is.null(path) && !answer %in% c("y", "n")) {
+    stop("cfg write needs an answer: y for the user wide file, n for manim.cfg in the working directory ",
+         "(or -l user, -l cwd).", call. = FALSE)
+  }
+  if (!is.null(path)) {
+    guarantee_existence(dirname(path))
+  } else if (answer == "y" || identical(level, "user")) {
     path <- paths[["user_wide"]]
     guarantee_existence(dirname(path))
-    cat("A configuration file at ", path, " has been created with your required changes.\n",
-        "This will be used when running the manim command. If you want to override this config,\n",
-        "you will have to create a manim.cfg in the local directory, where you want those changes to be overridden.\n",
-        sep = "")
+    message("A configuration file at ", path, " has been created with your required changes.\n",
+            "This will be used when running the manim command. If you want to override this config,\n",
+            "you will have to create a manim.cfg in the local directory, where you want those changes to be overridden.")
   } else {
     path <- paths[["folder_wide"]]
-    cat("A configuration file at ", path, " has been created.\n",
-        "To save your config please save that file and place it in your current working directory, ",
-        "from where you run the manim command.\n", sep = "")
+    message("A configuration file at ", path, " has been created.\n",
+            "To save your config please save that file and place it in your current working directory, ",
+            "from where you run the manim command.")
   }
   write_cfg_parser(parser, path)
   if (openfile) open_file(path)
@@ -312,21 +319,21 @@ cfg_write <- function(level = NULL, openfile = FALSE) {
 
 # `manim cfg show`: the files read, then every section of the merged config.
 cfg_show <- function() {
-  cat("CONFIG FILES READ\n")
-  for (p in config_file_paths()) if (file.exists(p)) cat(p, "\n", sep = "")
-  cat("\n")
+  message("CONFIG FILES READ")
+  for (p in config_file_paths()) if (file.exists(p)) message(p)
+  message("")
   parser <- make_config_parser()
   for (category in names(parser)) {
-    cat(category, "\n", sep = "")
-    for (entry in names(parser[[category]])) cat(entry, " : ", parser[[category]][[entry]], "\n", sep = "")
-    cat("\n\n")
+    message(category)
+    for (entry in names(parser[[category]])) message(entry, " : ", parser[[category]][[entry]])
+    message("\n")
   }
   invisible(parser)
 }
 
 # `manim cfg export`: runs `cfg write` and copies the file it wrote into
 # `directory`. Upstream prints the export message without copying.
-cfg_export <- function(directory = ".") {
+cfg_export <- function(directory) {
   same <- grepl("^(/|[A-Za-z]:)", directory) &&
     normalizePath(directory, mustWork = FALSE) == normalizePath(getwd())
   proceed <- TRUE
@@ -337,17 +344,15 @@ cfg_export <- function(directory = ".") {
       "Are you sure you want to continue? (y/n)"))) == "y"
   }
   if (!proceed) {
-    cat("Aborted...\n")
+    message("Aborted...")
     return(invisible(NULL))
   }
   if (!dir.exists(directory)) {
-    cat("Creating folder: ", directory, ".\n", sep = "")
+    message("Creating folder: ", directory, ".")
     dir.create(directory, recursive = TRUE)
   }
-  from <- cfg_write()
-  to <- file.path(directory, "manim.cfg")
-  if (normalizePath(from, mustWork = FALSE) != normalizePath(to, mustWork = FALSE)) file.copy(from, to, overwrite = TRUE)
-  cat("Exported final Config at ", normalizePath(from), " to ", normalizePath(to), ".\n", sep = "")
+  to <- cfg_write(path = file.path(directory, "manim.cfg"))
+  message("Exported final Config to ", normalizePath(to), ".")
   invisible(to)
 }
 
@@ -378,7 +383,7 @@ prompt_choice <- function(text, choices, default) {
     if (!nzchar(ans)) ans <- default
     hit <- choices[tolower(choices) == tolower(ans)]
     if (length(hit)) return(hit[1])
-    cat("Error: '", ans, "' is not one of ", paste(sprintf("'%s'", choices), collapse = ", "), ".\n", sep = "")
+    message("Error: '", ans, "' is not one of ", paste(sprintf("'%s'", choices), collapse = ", "), ".")
   }
 }
 
@@ -388,7 +393,7 @@ init_project <- function(project_name = NULL, default_settings = FALSE) {
   if (!nzchar(project_name)) stop("init project needs a PROJECT_NAME.", call. = FALSE)
   template_name <- prompt_choice("Template", get_template_names(), "Default")
   if (dir.exists(project_name)) {
-    cat("\nFolder ", project_name, " exists. Please type another name\n\n", sep = "")
+    message("Folder ", project_name, " exists. Please type another name")
     return(invisible(NULL))
   }
   dir.create(project_name, recursive = TRUE)
@@ -400,7 +405,7 @@ init_project <- function(project_name = NULL, default_settings = FALSE) {
                         else if (key == "resolution") select_resolution()
                         else prompt_default(paste0("\n", key), CFG_DEFAULTS[[key]])
     }
-    utils::str(new_cfg)
+    message(paste(utils::capture.output(utils::str(new_cfg)), collapse = "\n"))
     ans <- cli_input("Do you want to continue? [Y/n]: ")
     if (nzchar(ans) && !tolower(ans) %in% c("y", "yes")) stop("Aborted!", call. = FALSE)
     copy_template_files(project_name, template_name)
@@ -427,8 +432,7 @@ init_scene <- function(scene_name, file_name = NULL) {
       add_import_statement(file_name)
     }
   } else {
-    file_name <- "main.R"
-    cat("\n\n\n", scene, "\n", file = file_name, append = TRUE, sep = "")
+    stop("init scene needs a FILE to write the scene to.", call. = FALSE)
   }
   invisible(file_name)
 }
@@ -485,9 +489,9 @@ copy_template_files <- function(project_dir, template_name = "Default") {
   if (!file.exists(cfg_path)) stop(cfg_path, " : file does not exist", call. = FALSE)
   if (!file.exists(scene_path)) stop(scene_path, " : file does not exist", call. = FALSE)
   file.copy(cfg_path, file.path(project_dir, "manim.cfg"), overwrite = TRUE)
-  cat("\n\tcopied manim.cfg\n\n")
+  message("copied manim.cfg")
   file.copy(scene_path, file.path(project_dir, "main.R"), overwrite = TRUE)
-  cat("\n\tcopied main.R\n\n")
+  message("copied main.R")
   add_import_statement(file.path(project_dir, "main.R"))
   invisible(NULL)
 }

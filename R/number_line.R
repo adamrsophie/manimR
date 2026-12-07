@@ -61,9 +61,11 @@ interpolate_points <- function(start, end, alphas) {
 #' @examples
 #' l <- NumberLine(x_range = c(-5, 5, 1), length = 10)
 #' l$n2p(2)
-#' \dontrun{
-#' # The numbers are typeset with LaTeX.
-#' NumberLine(x_range = c(-5, 5, 1), length = 10, include_numbers = TRUE)
+#' \donttest{
+#' if (latex_available()) {
+#'   # The numbers are typeset with LaTeX.
+#'   NumberLine(x_range = c(-5, 5, 1), length = 10, include_numbers = TRUE)
+#' }
 #' }
 NULL
 

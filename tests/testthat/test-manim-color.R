@@ -61,6 +61,10 @@ test_that("RandomColorGenerator repeats for a seed", {
   seq_b <- vapply(1:5, function(i) as.character(b$next_color()), "")
   expect_identical(seq_a, seq_b)
   expect_equal(runif(1), before)
+  # A seeded generator never touches .Random.seed.
+  seed <- .Random.seed
+  RandomColorGenerator(7)$next_color()
+  expect_identical(.Random.seed, seed)
   g <- RandomColorGenerator(sample_colors = list(RED))
   expect_equal(as.character(g$next_color()), RED)
 })

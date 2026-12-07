@@ -14,6 +14,8 @@ render(
   transparent = NULL,
   module_name = NULL,
   scene_name = NULL,
+  progress = NULL,
+  workers = 1,
   ...
 )
 }
@@ -52,6 +54,20 @@ available). Defaults to the \code{preview} setting.}
 
 \item{scene_name}{Name used for output files; defaults to the scene class name.}
 
+\item{progress}{Optional function called after each play with one
+argument, the play's row of the timeline in \code{\link[=render_report]{render_report()}} (a
+one-row data frame with \code{play}, \code{cached}, \code{reason}, \code{seconds},
+\code{section}, \code{frames}, \code{start} and \code{end}).}
+
+\item{workers}{Number of processes that draw the plays of a video. With
+more than one, forked workers (on Linux and macOS; Windows renders in
+one process) each draw every \code{workers}-th play that is not cached into
+the partial movie cache, stepping through the other plays without
+drawing them; this render then joins the cached segments. It needs
+caching, and pays off when drawing dominates (long plays, high
+quality). A scene with random parts should set \code{seed}, so the workers
+and this render make the same plays.}
+
 \item{...}{Further \code{\link[=manim_config]{manim_config()}} settings for this render, such as
 \code{background_color}, \code{frame_rate}, \code{save_sections} or \code{dry_run}.}
 }
@@ -66,9 +82,11 @@ Renders a scene to a video or image file, like \verb{manim render} does.
 # The last frame as a PNG file in the session's temporary directory.
 render(function(self) self$play(Create(Circle())), quality = "l", format = "png",
        media_dir = tempdir())
-\dontrun{
-# A video in the media folder (by default in the session's temporary
-# directory); this needs ffmpeg.
-render(function(self) self$play(Create(Circle())), quality = "l")
+\donttest{
+if (nzchar(Sys.which("ffmpeg"))) {
+  # A video in the media folder (by default in the session's temporary
+  # directory); this needs ffmpeg.
+  render(function(self) self$play(Create(Circle())), quality = "l")
+}
 }
 }

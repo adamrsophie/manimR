@@ -74,9 +74,11 @@ Each string argument becomes one submobject, so
 \code{{{ ... }}} also split parts. \code{tex_to_color_map} colors matching parts.
 }
 \examples{
-\dontrun{
-# Needs LaTeX and dvisvgm.
-MathTex("e^{i\\\\pi} + 1 = 0")
-Tex("Hello \\\\LaTeX", color = BLUE)
+\donttest{
+if (latex_available()) {
+  # Needs LaTeX and dvisvgm.
+  MathTex("e^{i\\\\pi} + 1 = 0")
+  Tex("Hello \\\\LaTeX", color = BLUE)
+}
 }
 }

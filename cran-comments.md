@@ -1,13 +1,39 @@
 ## Resubmission
 
-This is a resubmission. In this version I have:
+This is a resubmission. In this version I have, following the review:
 
-* Reworded the Description so that the spelling check finds no unknown
-  words ('Manim Community' is quoted as a software name; mobjects,
-  updaters, Bezier and addins are gone).
-* Removed the argument sections of the Rd files `interactive_scene.Rd` and
-  `opengl_mobjects.Rd`, which have no usage section; the arguments are now
-  described in a section of their own.
+* Added references for the methods to the Description: the 'Manim' library
+  that manimR ports, and the papers behind its graph layouts and convex
+  hulls, with DOIs where they exist.
+* Replaced every `\dontrun{}` with `\donttest{}`. Examples that need
+  'ffmpeg', LaTeX with 'dvisvgm', or the 'typst' compiler run only when
+  that program is found (a new exported function, `latex_available()`,
+  checks for a working LaTeX); the font example uses a font found on the
+  system.
+* Replaced `cat()` with `message()` in every function that is not a print
+  method: the command line helpers (`manim_cli()` and the `cfg` and `init`
+  subcommands), `console$print()`, `error_console$print()` and
+  `print_family()`.
+* Removed default paths from the functions that write files: `cfg write`
+  of `manim_cli()` writes only where the user says (`-l user`, `-l cwd`, or
+  an explicit answer), `cfg export` and `init scene` need the folder or
+  file to be given, and the user wide configuration file is
+  `tools::R_user_dir("manimR", "config")/manim.cfg` instead of a file in
+  the home directory.
+* Stopped changing `.Random.seed` in the global environment. Seeded random
+  colors (`RandomColorGenerator()`), seeded graph layouts and the start
+  points of `StreamLines()` now draw from a generator of their own, so R's
+  random stream is left untouched. The remaining uses of `globalenv()`
+  only read it (as the parent of a new environment, or to stop a search),
+  and `set.seed()` runs only when the user gives a `random_seed` to a
+  scene.
+
+Since the previous submission, this version also includes the new
+features, bug fixes and speedups listed in NEWS.md (among them render
+reports and timelines, offline lesson pages, storyboards, keyed objects
+and step functions on axes). The new code follows the same rules: no
+default output paths, messages instead of console output, and examples
+that write only below `tempdir()`.
 
 ## Test environments
 
@@ -20,9 +46,13 @@ This is a resubmission. In this version I have:
 Local `--as-cran` check: 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
-* Installed size (INFO): 8.9 Mb, of which 7.6 Mb is the `R` directory. The
-  package is pure R code ported from a large library; it has no compiled
-  code and no data files.
+* Possibly misspelled words in DESCRIPTION: Manim, Fruchterman, Reingold,
+  Kamada, Kawai, Dobkin, Huhdanpaa and Quickhull. These are the name of
+  the ported library, the surnames of the cited authors and the name of
+  their algorithm, all spelled correctly.
+* Installed size (INFO): 9.3 Mb, most of it the `R` directory. The package
+  is pure R code ported from a large library; it has no compiled code and
+  no data files.
 
 ## Notes for the reviewers
 
@@ -31,9 +61,8 @@ Local `--as-cran` check: 0 errors | 0 warnings | 1 note
   'isosurfaces'. The `Copyright` field points to `inst/COPYRIGHTS`, which
   names the copyright holders of the ported code and reproduces their
   license notices.
-* Examples inside `\dontrun{}` need software that a check cannot rely on:
-  LaTeX with 'dvisvgm', the 'typst' compiler, 'ffmpeg', or a font file of the
-  user. Each of these blocks starts with a comment that says what it needs.
+* Examples inside `\donttest{}` that need LaTeX with 'dvisvgm', the
+  'typst' compiler or 'ffmpeg' first check that the program is available.
   Examples that open a window or a 'shiny' application run in interactive
   sessions only.
 * No function writes to the working directory or the home filespace by

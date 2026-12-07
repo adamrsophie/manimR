@@ -269,12 +269,14 @@ svg_matrix_rank <- function(X) {
 #'   these functions call.
 #' @name typst
 #' @examples
-#' \dontrun{
-#' # Needs the typst compiler.
-#' Typst("*Hello* from _Typst!_", font_size = 72)
-#' eq <- MathTypst("{{ a^2 + b^2 : lhs }} = {{ c^2 }}")
-#' eq$select("lhs")$set_color(BLUE)
-#' eq$select(1)$set_color(YELLOW)
+#' \donttest{
+#' if (nzchar(Sys.which("typst"))) {
+#'   # Needs the typst compiler.
+#'   Typst("*Hello* from _Typst!_", font_size = 72)
+#'   eq <- MathTypst("{{ a^2 + b^2 : lhs }} = {{ c^2 }}")
+#'   eq$select("lhs")$set_color(BLUE)
+#'   eq$select(1)$set_color(YELLOW)
+#' }
 #' }
 NULL
 

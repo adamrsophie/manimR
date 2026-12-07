@@ -26,13 +26,15 @@
 #' @export
 #' @examples
 #' print_family(VGroup(Square(), VGroup(Circle(), Dot())))
-#' \dontrun{
-#' # Needs LaTeX and dvisvgm.
-#' eq <- MathTex("\\frac{d}{dx}f(x)g(x)=")
-#' labels <- index_labels(eq[1])
+#' \donttest{
+#' if (latex_available()) {
+#'   # Needs LaTeX and dvisvgm.
+#'   eq <- MathTex("\\frac{d}{dx}f(x)g(x)=")
+#'   labels <- index_labels(eq[1])
+#' }
 #' }
 print_family <- function(mobject, n_tabs = 0) {
-  cat(paste(strrep("\t", n_tabs), mobject$name %||% class(mobject)[1], mobject$mob_id), "\n", sep = "")
+  message(paste(strrep("\t", n_tabs), mobject$name %||% class(mobject)[1], mobject$mob_id))
   for (submob in mobject$submobjects) print_family(submob, n_tabs + 1)
   invisible(mobject)
 }
