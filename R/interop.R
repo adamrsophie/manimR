@@ -175,7 +175,8 @@ swap_image_placeholders <- function(mob) {
 #' @examples
 #' f <- scene_frame(function(self) self$play(Create(Circle()), run_time = 2), t = 1)
 #' plot(f)
-#' fs <- scene_frames(function(self) self$play(Create(Circle()), run_time = 2), t = c(start = 0.5, end = 2))
+#' fs <- scene_frames(function(self) self$play(Create(Circle()), run_time = 2),
+#'                    t = c(start = 0.5, end = 2))
 #' pdf_file <- tempfile(fileext = ".pdf")
 #' storyboard(function(self) self$play(Create(Circle()), run_time = 2), t = c(0.5, 1, 2), pdf_file)
 scene_frame <- function(scene, t = Inf, quality = "l", ..., file = NULL) {

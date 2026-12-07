@@ -13,3 +13,5 @@
 ^CRAN-SUBMISSION$
 ^\.gstack$
 ^codecov\.yml$
+^\.claude$
+^Rplots\.pdf$
