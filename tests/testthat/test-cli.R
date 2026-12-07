@@ -71,13 +71,12 @@ test_that("make_config_parser merges the library, user and folder files", {
 test_that("cfg write asks for every value and writes the merged config", {
   d <- in_tempdir()
   st <- answer_with(c(rep("", 3), "abc", "2"))
-  expect_message(path <- manim_cli(c("cfg", "write")), "Invalid value. Try again")
+  expect_message(path <- manim_cli(c("cfg", "write", "-l", "cwd")), "Invalid value. Try again")
   expect_identical(path, "manim.cfg")
   # The fourth key is zero_pad, an int: "abc" is refused and "2" kept.
   expect_match(st$prompts[4], "Enter the value for zero_pad \\(defaults to 4\\) :")
   expect_match(st$prompts[5], "Enter the value for zero_pad:")
   expect_true(any(grepl("for logging.keyword $", st$prompts)))
-  expect_match(st$prompts[length(st$prompts)], "default config for this User")
   back <- read_cfg_file("manim.cfg")
   expect_identical(back$CLI$zero_pad, "2")
   expect_identical(back$jupyter$media_width, "60%")
@@ -92,6 +91,12 @@ test_that("cfg write asks for every value and writes the merged config", {
   expect_true(file.exists(user))
   expect_false(any(grepl("default config for this User", st$prompts)))
   expect_error(manim_cli(c("cfg", "write", "-l", "nope")), "is not one of")
+  # Without -l the answer to where to write is required: no default path.
+  unlink("manim.cfg")
+  st <- answer_with(character())
+  expect_error(suppressMessages(manim_cli(c("cfg", "write"))), "needs an answer")
+  expect_match(st$prompts[length(st$prompts)], "default config for this User")
+  expect_false(file.exists("manim.cfg"))
 })
 
 test_that("cfg show and cfg export follow upstream", {

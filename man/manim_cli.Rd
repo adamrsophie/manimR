@@ -51,8 +51,9 @@ The other subcommands of \code{manim}:
 \item \verb{cfg show} reports, as messages, the config files read and every
 setting of \code{\link[=make_config_parser]{make_config_parser()}}. \verb{cfg write [-l user|cwd] [-o]} asks for each
 value (Enter keeps it) and writes the user wide file or \code{manim.cfg} in
-the working directory; \code{-o} opens the file instead of asking.
-\verb{cfg export -d DIR} runs \verb{cfg write} and copies its file into \code{DIR}.
+the working directory (without \code{-l} it asks which, and needs an
+answer); \code{-o} opens the file instead of asking for values.
+\verb{cfg export -d DIR} asks for the values and writes \code{manim.cfg} in \code{DIR}.
 \item \verb{init project [NAME] [-d]} asks for a template, the frame rate,
 background and resolution (\code{-d} takes upstream's defaults: 1920 x 1080
 at 30 fps) and creates \code{NAME} with \code{main.R} and \code{manim.cfg}.

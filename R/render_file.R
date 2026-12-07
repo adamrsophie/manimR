@@ -211,8 +211,9 @@ prompt_scene_choice <- function(names, input = NULL) {
 #' * `cfg show` reports, as messages, the config files read and every
 #'   setting of [make_config_parser()]. `cfg write [-l user|cwd] [-o]` asks for each
 #'   value (Enter keeps it) and writes the user wide file or `manim.cfg` in
-#'   the working directory; `-o` opens the file instead of asking.
-#'   `cfg export -d DIR` runs `cfg write` and copies its file into `DIR`.
+#'   the working directory (without `-l` it asks which, and needs an
+#'   answer); `-o` opens the file instead of asking for values.
+#'   `cfg export -d DIR` asks for the values and writes `manim.cfg` in `DIR`.
 #' * `init project [NAME] [-d]` asks for a template, the frame rate,
 #'   background and resolution (`-d` takes upstream's defaults: 1920 x 1080
 #'   at 30 fps) and creates `NAME` with `main.R` and `manim.cfg`.

@@ -254,8 +254,10 @@ make_config_parser <- function(custom_file = NULL) {
 RICH_NON_STYLE_ENTRIES <- c("log.width", "log.height", "log.timestamps")
 
 # `manim cfg write`: asks for every value of the merged config and writes it
-# to the user wide file or to manim.cfg in the working directory.
-cfg_write <- function(level = NULL, openfile = FALSE) {
+# to the user wide file, to manim.cfg in the working directory, or to `path`.
+# Without `level` or `path` it asks where; an answer is required, so nothing
+# is written to the working directory by default.
+cfg_write <- function(level = NULL, openfile = FALSE, path = NULL) {
   paths <- config_file_paths()
   message("Manim Configuration File Writer")
   parser <- make_config_parser()
@@ -289,10 +291,16 @@ cfg_write <- function(level = NULL, openfile = FALSE) {
   } else {
     action <- "open"
   }
-  answer <- if (is.null(level)) {
-    cli_input(paste0("Do you want to ", action, " the default config for this User?(y/n)[n]"))
+  answer <- if (is.null(level) && is.null(path)) {
+    tolower(cli_input(paste0("Do you want to ", action, " the default config for this User?(y/n)")))
   } else ""
-  if (tolower(answer) == "y" || identical(level, "user")) {
+  if (is.null(level) && is.null(path) && !answer %in% c("y", "n")) {
+    stop("cfg write needs an answer: y for the user wide file, n for manim.cfg in the working directory ",
+         "(or -l user, -l cwd).", call. = FALSE)
+  }
+  if (!is.null(path)) {
+    guarantee_existence(dirname(path))
+  } else if (answer == "y" || identical(level, "user")) {
     path <- paths[["user_wide"]]
     guarantee_existence(dirname(path))
     message("A configuration file at ", path, " has been created with your required changes.\n",
@@ -343,10 +351,8 @@ cfg_export <- function(directory) {
     message("Creating folder: ", directory, ".")
     dir.create(directory, recursive = TRUE)
   }
-  from <- cfg_write()
-  to <- file.path(directory, "manim.cfg")
-  if (normalizePath(from, mustWork = FALSE) != normalizePath(to, mustWork = FALSE)) file.copy(from, to, overwrite = TRUE)
-  message("Exported final Config at ", normalizePath(from), " to ", normalizePath(to), ".")
+  to <- cfg_write(path = file.path(directory, "manim.cfg"))
+  message("Exported final Config to ", normalizePath(to), ".")
   invisible(to)
 }
 

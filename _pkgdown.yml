@@ -119,6 +119,7 @@ reference:
   - TexTemplateClass
   - TexTemplateLibrary
   - tex_to_svg_file
+  - latex_available
   - typst
   - typst_to_svg_file
   - CodeClass
